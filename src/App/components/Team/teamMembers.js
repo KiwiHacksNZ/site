@@ -31,7 +31,7 @@ export const teamMembers = [
     links: [
       {
         type: "email",
-        href: "mailto:pakkid@stuffandthings.cc",
+        href: "mailto:sebastian@kiwihacks.org",
         label: "Email Sebastian",
       },
       {
@@ -138,7 +138,7 @@ export const teamMembers = [
     links: [
       {
         type: "email",
-        href: "mailto:kiera.langridge@gmail.com",
+        href: "mailto:kiera@kiwihacks.org",
         label: "Email Kiera",
       },
       {
