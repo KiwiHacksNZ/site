@@ -81,6 +81,9 @@ export default function AboutPage() {
               don&apos;t sell products or services, and our constitution rules
               that we don&apos;t pay profits to our members. Our resources go
               towards platforming tech teens across the country.
+              You can{" "}
+              <a href="/donate">donate to KiwiHacks</a> to help keep our events
+              free.
             </p>
           </div>
 

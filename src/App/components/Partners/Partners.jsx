@@ -82,7 +82,8 @@ export default function Partners() {
       <br />
       <p className="partner-text" data-role="partner-contact">
         If you would like to partner with KiwiHacks, email{" "}
-        <a href="mailto:team@kiwihacks.org">team@kiwihacks.org</a>.
+        <a href="mailto:team@kiwihacks.org">team@kiwihacks.org</a>. To give as
+        an individual, you can <a href="/donate">donate online</a>.
       </p>
       <br />
       <p className="partner-text" data-role="partner-thanks">

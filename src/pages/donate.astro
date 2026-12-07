@@ -1,0 +1,25 @@
+---
+import Layout from '../layouts/Layout.astro';
+import DonatePage from '../Donate/DonatePage.jsx';
+import { getStripe, listPublicDonors, portalUrl } from '../Donate/stripe.server.js';
+
+const stripe = getStripe();
+let donors = [];
+if (stripe) {
+  try {
+    donors = await listPublicDonors(stripe);
+  } catch (error) {
+    // The wall is a nice-to-have. A Stripe hiccup must never take down the
+    // page people give through.
+    console.error('Donor wall unavailable', error?.type, error?.message);
+  }
+}
+
+// Let Vercel's CDN serve the page for five minutes, so new names on the wall
+// show up quickly without calling Stripe on every visit.
+Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+---
+
+<Layout title="Donate | KiwiHacks">
+  <DonatePage client:load enabled={Boolean(stripe)} donors={donors} portalUrl={portalUrl()} />
+</Layout>

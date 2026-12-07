@@ -54,6 +54,14 @@
   box-shadow: 0 5px 4px rgba(0, 0, 0, 0.2);
 }
 
+.nav-donate {
+  background: var(--medium-green);
+}
+
+.nav-donate:hover {
+  background: #8fc489;
+}
+
 /* ── Hamburger (hidden on desktop) ── */
 .hamburger {
   display: none;

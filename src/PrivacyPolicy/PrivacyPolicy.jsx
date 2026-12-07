@@ -57,6 +57,13 @@ export default function PrivacyPolicy() {
                 directly or subscribe to our community newsletter.
               </li>
               <li>
+                <strong>Donations</strong> - your name, email address, gift
+                amount and any message you leave, if you{" "}
+                <a href="/donate">donate</a>. Card details are entered on
+                Stripe&apos;s checkout page and never reach us. We only show
+                your name and message on our supporters wall if you ask us to.
+              </li>
+              <li>
                 <strong>Community platforms</strong> - your username and
                 activity if you join our <a href="/discord">Discord</a> server, which
                 has its own
@@ -78,6 +85,7 @@ export default function PrivacyPolicy() {
               <li>Run our events safely, including catering, seating, and emergency contact needs</li>
               <li>Communicate with you about events you've signed up for, including schedule changes</li>
               <li>Send occasional community updates and newsletters, which you can unsubscribe from at any time</li>
+              <li>Process donations, send receipts, and thank our supporters</li>
               <li>Improve KiwiHacks events and this website</li>
             </ul>
             <p className="pp-text">
@@ -92,7 +100,8 @@ export default function PrivacyPolicy() {
               Your information is only accessible to the KiwiHacks organising
               team, on a need-to-know basis. We use a small number of trusted
               third-party services to help us run KiwiHacks, including Fillout
-              (event sign-up forms), Brevo (email newsletters), and Google
+              (event sign-up forms), Brevo (email newsletters), Stripe
+              (donation payments), and Google
               Workspace (internal record-keeping and communication). These
               providers only process your information on our behalf and under
               their own security and privacy terms.

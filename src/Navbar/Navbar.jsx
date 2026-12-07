@@ -29,6 +29,9 @@ export default function Navbar() {
         <a href="../showcase" className="nav-link" onClick={close}>Projects</a>
         <a href="../team" className="nav-link" onClick={close}>Team</a>
         <a href="../contact" className="nav-link" onClick={close}>Contact</a>
+        <a className="nav-signup nav-donate" href="../donate" onClick={close}>
+          <b>Donate</b>
+        </a>
         <a
           className="nav-signup"
           href="../discord"

@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ThanksPage from '../../Donate/ThanksPage.jsx';
+import { formatDollars } from '../../Donate/donation.js';
+import { getStripe, isPaidDonation } from '../../Donate/stripe.server.js';
+
+let firstName = '';
+let amount = '';
+let monthly = false;
+
+const sessionId = Astro.url.searchParams.get('session_id');
+const stripe = getStripe();
+if (stripe && sessionId && /^cs_[A-Za-z0-9_]+$/.test(sessionId)) {
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    if (isPaidDonation(session)) {
+      firstName = (session.metadata.donor_name || '').split(' ')[0];
+      amount = session.amount_total ? formatDollars(session.amount_total) : '';
+      monthly = session.mode === 'subscription';
+    }
+  } catch (error) {
+    console.error('Could not read checkout session', error?.type, error?.message);
+  }
+}
+
+Astro.response.headers.set('Cache-Control', 'private, no-store');
+---
+
+<Layout title="Thank you | KiwiHacks" noindex>
+  <ThanksPage client:load firstName={firstName} amount={amount} monthly={monthly} />
+</Layout>

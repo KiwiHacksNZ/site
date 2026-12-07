@@ -53,6 +53,8 @@ export default defineConfig({
     "/coc": "/code-of-conduct",
     "/conduct": "/code-of-conduct",
     "/privacy": "/privacy-policy",
+    "/give": "/donate",
+    "/donation": "/donate",
     "/nova-akl-mentors-sheet":
       "https://drive.google.com/file/d/1josXmaASoc66Zbrc5FZvuFxWoiReDWlQ/view?usp=drive_link",
     "/nova-akl-mentors": "/nova-akl-mentors-sheet",
