@@ -1,0 +1,1611 @@
+/* Donate page. Scoped under .dn so the site-wide `p { width: 50% }` and
+   centred text don't leak in. */
+
+.dn {
+  --ink: var(--very-dark-green, #132f1e);
+  --leaf-deep: var(--dark-green, #2e522b);
+  --leaf: var(--medium-green, #76b070);
+  --leaf-lift: #88bc82;
+  --sky: var(--bright-blue, #36c6fb);
+  --sky-soft: var(--light-blue, rgba(145, 226, 255, 0.81));
+  --sky-pale: var(--very-light-blue, #baedff);
+  --paper: #eae6e2;
+  --leaf-wash: rgba(118, 176, 112, 0.16);
+  --sky-wash: rgba(54, 198, 251, 0.12);
+  --dash: 1.5px dashed var(--ink);
+  --shadow: 0 10px 24px rgba(19, 47, 30, 0.12);
+
+  color: var(--ink);
+  text-align: left;
+  overflow-x: clip;
+}
+
+/* App.css forces `p { width: 90% !important }` on phones; undo it here. */
+.dn p {
+  width: auto !important;
+  margin: 0;
+  padding: 0;
+}
+
+.dn h1,
+.dn h2,
+.dn h3 {
+  margin: 0;
+  font-weight: 400;
+}
+
+.dn h2.mono {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+/* Links match the rest of the site: dark green and bold. Inline links in
+   copy keep a real underline; squiggle links draw their own. */
+.dn a:not(.dn-btn) {
+  color: var(--dark-green);
+  font-weight: 600;
+}
+
+.dn p a:not(.squiggle) {
+  text-decoration: underline;
+}
+
+.dn a:not(.dn-btn):hover {
+  color: var(--ink);
+}
+
+.dn-close a:not(.dn-btn) {
+  color: var(--sky-pale);
+}
+
+.dn img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.dn a:focus-visible,
+.dn summary:focus-visible,
+.dn .dn-chip input:focus-visible + span,
+.dn .dn-other-field:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.dn-section-lede {
+  max-width: 56ch;
+  margin-top: 0.75rem !important;
+  font-size: 1.15rem;
+}
+
+/* ---------- Buttons ---------- */
+
+.dn-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.9rem 2.2rem;
+  border-radius: 15px;
+  border: var(--dash);
+  color: var(--ink);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.dn-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 6px rgba(0, 0, 0, 0.2);
+}
+
+.dn-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 3px rgba(0, 0, 0, 0.18);
+}
+
+.dn-btn-primary {
+  background: var(--leaf);
+}
+
+.dn-btn-primary:hover {
+  background: var(--leaf-lift);
+}
+
+.dn-btn-light {
+  background: var(--paper);
+  border-color: var(--paper);
+}
+
+.dn-btn-light:hover {
+  background: var(--sky-pale);
+}
+
+.dn-btn.is-disabled {
+  background: #c9d6c6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Hero ---------- */
+
+.dn-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  width: min(1180px, 92vw);
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) 0 clamp(2.5rem, 5vw, 4rem);
+}
+
+.dn-hero h1 {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--leaf-deep);
+}
+
+/* A marker scribble under the one word that matters. It draws itself in
+   on load, and again whenever you hover the word. */
+.dn-underline {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.dn-scribble {
+  position: absolute;
+  left: -5%;
+  bottom: -0.14em;
+  width: 110%;
+  height: 0.3em;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.dn-scribble path {
+  fill: none;
+  stroke: var(--sky);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.dn-underline.is-drawing-first .dn-scribble path {
+  animation: dn-scribble-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+/* On hover the old line wipes away (ease in), then a fresh one is drawn and
+   eases out to a stop, rather than vanishing in a single frame. */
+.dn-underline.is-drawing-again .dn-scribble path {
+  animation: dn-scribble-redraw 1.05s linear both;
+}
+
+@keyframes dn-scribble-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes dn-scribble-redraw {
+  0% {
+    stroke-dashoffset: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  35% {
+    stroke-dashoffset: -1;
+  }
+  35.01% {
+    stroke-dashoffset: 1;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Loose star clusters scattered round the hero, like doodles in a margin. */
+.dn-hero {
+  position: relative;
+}
+
+.dn .dn-star-b {
+  top: 1.2rem;
+  left: -3.5rem;
+  width: 90px;
+  transform: rotate(-18deg);
+  opacity: 0.7;
+}
+
+.dn .dn-star-c {
+  top: 44%;
+  left: 49%;
+  width: 70px;
+  transform: rotate(24deg);
+  opacity: 0.6;
+}
+
+.dn .dn-star-d {
+  bottom: 0.5rem;
+  left: 30%;
+  width: 80px;
+  transform: rotate(-6deg);
+  opacity: 0.55;
+}
+
+.dn .dn-star-e {
+  bottom: 1.5rem;
+  right: 3%;
+  width: 110px;
+  transform: rotate(190deg);
+  opacity: 0.75;
+}
+
+.dn .dn-star-f {
+  top: 0.5rem;
+  left: 40%;
+  width: 56px;
+  transform: rotate(40deg);
+  opacity: 0.5;
+}
+
+.dn-lede {
+  max-width: 52ch;
+  margin-top: 1.5rem !important;
+  font-size: 1.2rem;
+  line-height: 1.6;
+}
+
+.dn-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 2rem;
+  margin-top: 2rem;
+}
+
+.dn-hero-photo {
+  position: relative;
+  padding: 1.5rem 0.5rem;
+}
+
+/* Paper torn by hand down both sides, like a page out of a scrapbook. The
+   tear is a mask on .dn-paper, so the shadow lives on the figure (a filter,
+   which follows the torn shape) and the tape sits outside the mask. */
+.dn-paper {
+  background: #fffdf8;
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 240' preserveAspectRatio='none'%3E%3Cpath d='M14 0 L3.0 0.0 L1.1 6.3 L2.7 12.9 L2.9 21.9 L3.8 30.0 L4.0 37.5 L2.1 40.7 L6.6 48.1 L7.8 55.4 L4.1 59.0 L4.3 66.7 L4.6 71.8 L3.4 80.3 L4.6 84.3 L6.2 87.9 L0.2 92.6 L7.5 97.7 L2.6 105.3 L5.8 110.5 L1.3 116.6 L7.9 122.8 L0.1 126.7 L3.1 135.1 L4.9 143.3 L6.6 147.9 L5.7 156.8 L0.9 165.7 L5.3 169.1 L3.4 175.7 L2.2 178.9 L2.5 183.8 L4.3 188.4 L5.5 195.5 L0.6 199.9 L2.8 206.5 L4.1 210.0 L1.8 214.3 L3.6 218.4 L4.5 223.5 L1.9 229.3 L3.0 240.0 L14 240Z'/%3E%3C/svg%3E") left top / 14px 240px repeat-y,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 240' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L10.2 0.0 L11.0 6.4 L11.6 10.5 L9.8 14.1 L11.2 20.9 L13.5 27.6 L8.0 30.8 L8.4 36.4 L11.4 39.4 L11.5 48.4 L13.9 54.5 L12.8 62.6 L11.5 66.9 L7.9 72.2 L13.1 77.3 L10.9 81.1 L12.2 85.1 L12.7 92.8 L11.4 95.8 L12.8 100.0 L13.0 103.3 L12.6 108.2 L14.0 115.1 L12.5 123.8 L10.6 130.6 L6.3 134.7 L12.2 143.0 L7.3 149.1 L12.3 157.0 L10.4 165.9 L13.2 172.6 L9.8 176.0 L10.3 181.2 L12.0 190.1 L8.6 196.6 L11.1 205.4 L10.6 210.3 L7.3 217.7 L6.5 222.8 L12.9 231.5 L12.7 236.8 L10.2 240.0 L0 240Z'/%3E%3C/svg%3E") right top / 14px 240px repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 26px) 100% no-repeat;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 240' preserveAspectRatio='none'%3E%3Cpath d='M14 0 L3.0 0.0 L1.1 6.3 L2.7 12.9 L2.9 21.9 L3.8 30.0 L4.0 37.5 L2.1 40.7 L6.6 48.1 L7.8 55.4 L4.1 59.0 L4.3 66.7 L4.6 71.8 L3.4 80.3 L4.6 84.3 L6.2 87.9 L0.2 92.6 L7.5 97.7 L2.6 105.3 L5.8 110.5 L1.3 116.6 L7.9 122.8 L0.1 126.7 L3.1 135.1 L4.9 143.3 L6.6 147.9 L5.7 156.8 L0.9 165.7 L5.3 169.1 L3.4 175.7 L2.2 178.9 L2.5 183.8 L4.3 188.4 L5.5 195.5 L0.6 199.9 L2.8 206.5 L4.1 210.0 L1.8 214.3 L3.6 218.4 L4.5 223.5 L1.9 229.3 L3.0 240.0 L14 240Z'/%3E%3C/svg%3E") left top / 14px 240px repeat-y,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 240' preserveAspectRatio='none'%3E%3Cpath d='M0 0 L10.2 0.0 L11.0 6.4 L11.6 10.5 L9.8 14.1 L11.2 20.9 L13.5 27.6 L8.0 30.8 L8.4 36.4 L11.4 39.4 L11.5 48.4 L13.9 54.5 L12.8 62.6 L11.5 66.9 L7.9 72.2 L13.1 77.3 L10.9 81.1 L12.2 85.1 L12.7 92.8 L11.4 95.8 L12.8 100.0 L13.0 103.3 L12.6 108.2 L14.0 115.1 L12.5 123.8 L10.6 130.6 L6.3 134.7 L12.2 143.0 L7.3 149.1 L12.3 157.0 L10.4 165.9 L13.2 172.6 L9.8 176.0 L10.3 181.2 L12.0 190.1 L8.6 196.6 L11.1 205.4 L10.6 210.3 L7.3 217.7 L6.5 222.8 L12.9 231.5 L12.7 236.8 L10.2 240.0 L0 240Z'/%3E%3C/svg%3E") right top / 14px 240px repeat-y,
+    linear-gradient(#000 0 0) center / calc(100% - 26px) 100% no-repeat;
+}
+
+.dn-polaroid .dn-paper {
+  padding: 0.75rem 1.4rem 0;
+}
+
+.dn-snap .dn-paper {
+  padding: 0.6rem 1.2rem;
+}
+
+.dn-polaroid {
+  position: relative;
+  margin: 0;
+  filter: drop-shadow(0 2px 2px rgba(19, 47, 30, 0.12))
+    drop-shadow(0 16px 18px rgba(19, 47, 30, 0.16));
+  transform: rotate(2deg);
+  transition: transform 0.35s ease;
+}
+
+.dn-polaroid:hover {
+  transform: rotate(0.5deg) scale(1.01);
+}
+
+.dn-polaroid .dn-paper > img {
+  border-radius: 3px;
+  aspect-ratio: 1280 / 914;
+  object-fit: cover;
+}
+
+.dn-polaroid figcaption,
+.dn-snap figcaption {
+  padding: 0.85rem 0.25rem 1rem;
+  font-family: "Source Code Pro", monospace;
+  font-size: 0.92rem;
+  color: var(--leaf-deep);
+  text-align: center;
+}
+
+.dn-tape {
+  position: absolute;
+  width: 150px;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.dn-tape-a {
+  top: -22px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-4deg);
+}
+
+.dn-star {
+  position: absolute;
+  width: 120px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.dn-star-a {
+  top: -38px;
+  right: -26px;
+  transform: rotate(14deg);
+}
+
+/* ---------- Give: picker + receipt ---------- */
+
+/* The give section is its own layer, under the section that follows it,
+   so a dropped sheet falls behind "Where the money goes". */
+.dn-give {
+  position: relative;
+  z-index: 0;
+  margin-top: clamp(4rem, 8vw, 7rem);
+  padding: clamp(4rem, 7vw, 6rem) 0;
+  background: var(--leaf-wash);
+}
+
+.dn-tape-seam {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  background-repeat: repeat-x;
+  background-size: contain;
+  background-position: center;
+  pointer-events: none;
+}
+
+.dn-give-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: start;
+  width: min(1080px, 92vw);
+  margin: 0 auto;
+}
+
+.dn-give-form h2.mono {
+  font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+}
+
+.dn-give-lede {
+  max-width: 46ch;
+  margin-top: 0.9rem !important;
+  font-size: 1.15rem;
+}
+
+.dn-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* One-off / Monthly: a two-way switch cut from the same dashed paper. */
+.dn-freq {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.dn-freq-option {
+  position: relative;
+  cursor: pointer;
+}
+
+.dn-freq-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  border: 0;
+}
+
+.dn-freq-option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.3rem;
+  border: var(--dash);
+  background: rgba(255, 255, 255, 0.55);
+  font-weight: 700;
+  font-size: 1.05rem;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.dn-freq-option:first-of-type span {
+  border-radius: 14px 0 0 14px;
+}
+
+.dn-freq-option:last-of-type span {
+  border-radius: 0 14px 14px 0;
+}
+
+/* Butt the two halves together into one switch, despite the row's gap. */
+.dn-freq-option + .dn-freq-option {
+  margin-left: calc(-1rem - 1.5px);
+}
+
+.dn-freq-option:hover span {
+  background: var(--sky-pale);
+}
+
+.dn-freq-option input:checked + span {
+  background: var(--leaf);
+  border-style: solid;
+}
+
+.dn-freq-option input:focus-visible + span {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* Margin note that only appears for monthly. */
+.dn .dn-freq-note {
+  font-family: "ABeeZee", sans-serif;
+  font-size: 1rem;
+  color: var(--leaf-deep);
+  transform: rotate(-4deg);
+  animation: dn-thanks-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dn-picker {
+  margin: 1.25rem 0 1.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.dn-picker legend {
+  margin-bottom: 0.8rem;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.dn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.dn-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+/* Visually hidden but still a real, keyboard-reachable radio. */
+.dn-chip input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dn-chip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.6rem;
+  min-height: 48px;
+  padding: 0 1.1rem;
+  border: var(--dash);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
+  font-family: "Source Code Pro", monospace;
+  font-weight: 600;
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.dn-chip:hover span {
+  background: var(--sky-pale);
+  transform: translateY(-2px);
+}
+
+.dn-chip input:checked + span {
+  background: var(--sky);
+  border-style: solid;
+  border-width: 2px;
+  transform: rotate(-2deg);
+}
+
+.dn-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-top: 1.1rem;
+}
+
+.dn-other > .mono {
+  font-size: 0.95rem;
+}
+
+.dn-other-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 1.5px solid rgba(19, 47, 30, 0.6);
+  border-radius: 14px;
+  background: #fff;
+  font-family: "Source Code Pro", monospace;
+  font-weight: 600;
+}
+
+.dn-other-field input {
+  width: 6.5ch;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 1.1rem;
+  color: var(--ink);
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.dn-other-field input::-webkit-outer-spin-button,
+.dn-other-field input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.dn-other-unit {
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.dn-btn-big {
+  min-width: min(100%, 300px);
+  padding: 1.05rem 3rem;
+  font-size: 1.25rem;
+}
+
+.dn-give-note {
+  max-width: 46ch;
+  margin-top: 0.85rem !important;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.dn-give-error {
+  color: #a3261b;
+  font-weight: 600;
+}
+
+.dn-btn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.8;
+}
+
+/* Shown after Stripe sends someone back from a successful payment. */
+.dn-thanks {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 900px;
+  margin: 1.5rem auto 0;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--sky-pale);
+  box-shadow: var(--shadow);
+  transform: rotate(-0.6deg);
+}
+
+.dn-thanks img {
+  flex: none;
+}
+
+.dn-thanks p {
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.dn-thanks-close {
+  flex: none;
+  margin-left: auto;
+  padding: 0.25rem 0.6rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.dn-thanks-close:hover {
+  background: var(--sky-soft);
+}
+
+@media (max-width: 700px) {
+  .dn-thanks {
+    margin: 1rem 16px 0;
+  }
+}
+
+/* The receipt: thermal-paper white, zig-zag torn bottom, monospace. */
+.dn-receipt {
+  position: relative;
+  margin: 0;
+  padding: 1.75rem 1.5rem 2.25rem;
+  background: #fffdf8;
+  font-family: "Source Code Pro", monospace;
+  font-size: 0.92rem;
+  color: #1f2a22;
+  filter: drop-shadow(0 14px 22px rgba(19, 47, 30, 0.16));
+  --zig: 12px;
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+      50% / calc(var(--zig) * 2) 100%;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg)
+      50% / calc(var(--zig) * 2) 100%;
+}
+
+.dn-receipt-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1.5px dashed rgba(31, 42, 34, 0.5);
+  text-align: center;
+}
+
+.dn-receipt-shop {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.12em;
+}
+
+.dn-receipt-meta {
+  font-size: 0.78rem;
+  line-height: 1.5;
+  opacity: 0.75;
+}
+
+.dn-receipt-lines {
+  min-height: 5rem;
+  margin: 0;
+  padding: 1rem 0;
+  list-style: none;
+  border-bottom: 1.5px dashed rgba(31, 42, 34, 0.5);
+}
+
+.dn-receipt-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0;
+}
+
+.dn-receipt-item {
+  flex: 0 1 auto;
+}
+
+.dn-receipt-item small {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.65;
+}
+
+.dn-receipt-dots {
+  flex: 1 1 1rem;
+  min-width: 1rem;
+  border-bottom: 2px dotted rgba(31, 42, 34, 0.35);
+  transform: translateY(-0.3em);
+  align-self: flex-start;
+  margin-top: 1em;
+}
+
+.dn-receipt-price {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dn-receipt-empty {
+  justify-content: center;
+  opacity: 0.6;
+}
+
+.dn-receipt-total {
+  display: flex;
+  justify-content: space-between;
+  padding-top: 0.9rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dn-receipt-sub {
+  padding-top: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--leaf-deep);
+}
+
+.dn-receipt-thanks {
+  margin-top: 1.25rem !important;
+  font-family: "ABeeZee", sans-serif;
+  font-size: 1.5rem;
+  text-align: center;
+  color: var(--leaf-deep);
+  transform: rotate(-3deg);
+}
+
+.dn-receipt-barcode {
+  height: 42px;
+  margin: 1rem auto 0.6rem;
+  width: 78%;
+  background: repeating-linear-gradient(
+    90deg,
+    #1f2a22 0 2px,
+    transparent 2px 4px,
+    #1f2a22 4px 5px,
+    transparent 5px 8px,
+    #1f2a22 8px 11px,
+    transparent 11px 12px,
+    #1f2a22 12px 13px,
+    transparent 13px 17px
+  );
+}
+
+.dn-receipt-fine {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* ---------- Whimsy on the receipt ---------- */
+
+/* The whole printer sits at a slight angle, like it was put down on the
+   table in a hurry. */
+.dn-receipt-wrap {
+  position: relative;
+  padding-top: 5.1rem;
+  transform: rotate(-1.5deg);
+}
+
+/* The kiwi perches on the printer and hops every time it prints. */
+.dn-receipt-kiwi {
+  position: absolute;
+  top: 0;
+  right: 1.6rem;
+  width: 96px;
+  z-index: 3;
+  transform: rotate(8deg);
+  animation: dn-kiwi-hop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The printer: a dark bar with a paper slot along it. */
+.dn-printer {
+  position: relative;
+  z-index: 2;
+  height: 24px;
+  margin: 0 -12px;
+  border-radius: 10px 10px 8px 8px;
+  background: var(--ink);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+}
+
+.dn-printer::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 6px;
+  height: 4px;
+  border-radius: 2px;
+  background: #050f09;
+}
+
+/* The paper comes out of the slot: anything above the printer is clipped
+   off, everything else (shadow, torn bottom) is left alone. */
+.dn-feed {
+  position: relative;
+  z-index: 1;
+  margin-top: -10px;
+  /* Only the top is clipped (the slot). The bottom stays open so an old
+     sheet can fall away down the page. */
+  clip-path: inset(0 -60px -300vh -60px);
+  /* Ease between sheet lengths so the page below glides instead of jumping. */
+  transition: height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Printed at an uneven pace, the way a real till printer goes: a quick
+   burst, a stall, a slow crawl, another burst, then it eases out the end. */
+.dn-receipt.is-printing {
+  animation: dn-print 1.7s both;
+}
+
+@keyframes dn-print {
+  0% {
+    transform: translateY(-100%);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1);
+  }
+  10% {
+    transform: translateY(-84%);
+    animation-timing-function: linear;
+  }
+  19% {
+    transform: translateY(-83.5%);
+    animation-timing-function: linear;
+  }
+  42% {
+    transform: translateY(-64%);
+    animation-timing-function: linear;
+  }
+  48% {
+    transform: translateY(-63.5%);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.4, 1);
+  }
+  56% {
+    transform: translateY(-38%);
+    animation-timing-function: linear;
+  }
+  60% {
+    transform: translateY(-37.5%);
+    animation-timing-function: linear;
+  }
+  78% {
+    transform: translateY(-17%);
+    animation-timing-function: linear;
+  }
+  83% {
+    transform: translateY(-16.5%);
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* Reprinting: the old sheet tears off with a little lift, then falls down
+   the page, under the next section, before the new one prints. */
+.dn-receipt.is-dropping {
+  animation: dn-drop 0.75s both;
+}
+
+@keyframes dn-drop {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.6, 1);
+  }
+  14% {
+    transform: translateY(-10px) rotate(-1.5deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  100% {
+    transform: translateY(calc(100% + 520px)) rotate(10deg);
+  }
+}
+
+/* Once the paper is out, the thank-you pops on. */
+.dn-receipt.is-printing .dn-receipt-thanks {
+  animation: dn-thanks-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 1.5s both;
+}
+
+@keyframes dn-kiwi-hop {
+  0% {
+    transform: translateY(0) rotate(8deg);
+  }
+  40% {
+    transform: translateY(-18px) rotate(-6deg);
+  }
+  100% {
+    transform: translateY(0) rotate(8deg);
+  }
+}
+
+@keyframes dn-thanks-in {
+  from {
+    opacity: 0;
+    transform: rotate(-3deg) scale(0.7);
+  }
+}
+
+.dn-receipt-egg {
+  color: var(--leaf-deep);
+}
+
+/* A rubber stamp that thumps onto the receipt when you hit Donate. */
+.dn .dn-stamp {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  margin: 0;
+  padding: 0.5rem 1.1rem !important;
+  border: 4px double var(--leaf-deep);
+  border-radius: 10px;
+  color: var(--leaf-deep);
+  font-family: "Source Code Pro", monospace;
+  font-weight: 700;
+  font-size: 1.9rem;
+  line-height: 1.05;
+  letter-spacing: 0.12em;
+  text-align: center;
+  opacity: 0.85;
+  mix-blend-mode: multiply;
+  transform: translate(-50%, -50%) rotate(-14deg);
+  pointer-events: none;
+  animation: dn-stamp 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes dn-stamp {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-24deg) scale(2.2);
+  }
+}
+
+/* Handwritten note in the margin of the picker. */
+.dn .dn-psst {
+  display: inline-block;
+  margin: 0 0 0.6rem 0.5rem;
+  font-family: "ABeeZee", sans-serif;
+  font-size: 1rem;
+  color: var(--leaf-deep);
+  transform: rotate(-4deg);
+}
+
+.dn-picker legend {
+  float: left;
+}
+
+.dn-picker .dn-chips {
+  clear: both;
+}
+
+.dn .dn-star-give {
+  top: 2.5rem;
+  left: 3%;
+  width: 110px;
+  transform: rotate(-12deg);
+  opacity: 0.8;
+}
+
+.dn .dn-star-close-a {
+  top: 1.2rem;
+  left: 4%;
+  width: 120px;
+  transform: rotate(-10deg);
+  opacity: 0.55;
+}
+
+.dn .dn-star-close-b {
+  bottom: 1.2rem;
+  right: 4%;
+  width: 100px;
+  transform: rotate(160deg);
+  opacity: 0.45;
+}
+
+/* ---------- Where it goes ---------- */
+
+.dn-where,
+.dn-other-ways,
+.dn-faq {
+  width: min(1180px, 92vw);
+  margin: 0 auto;
+  padding-top: clamp(4rem, 8vw, 7rem);
+}
+
+.dn-where {
+  position: relative;
+  z-index: 1;
+  background: var(--paper);
+}
+
+.dn-where-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+  margin-top: 2.5rem;
+}
+
+.dn-spend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dn-spend li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  gap: 1rem;
+  padding: 1.3rem 0;
+  border-top: 1px solid rgba(19, 47, 30, 0.2);
+}
+
+.dn-spend li:last-child {
+  border-bottom: 1px solid rgba(19, 47, 30, 0.2);
+}
+
+.dn-spend-num {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--leaf);
+  line-height: 1.6;
+}
+
+.dn-spend h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.dn-spend p {
+  margin-top: 0.3rem !important;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
+.dn-photo-stack {
+  position: relative;
+  min-height: 470px;
+}
+
+.dn-snap {
+  position: absolute;
+  margin: 0;
+  width: 68%;
+  filter: drop-shadow(0 10px 12px rgba(19, 47, 30, 0.16));
+}
+
+.dn-snap .dn-paper > img {
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 3px;
+}
+
+.dn-snap-1 {
+  top: 0;
+  left: 0;
+  transform: rotate(-3deg);
+}
+
+.dn-snap-2 {
+  bottom: 0;
+  right: 0;
+  transform: rotate(2.5deg);
+}
+
+.dn-tape-b {
+  top: -20px;
+  right: 18%;
+  width: 120px;
+  transform: rotate(6deg);
+}
+
+/* ---------- Proof ---------- */
+
+.dn-proof {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: stretch;
+  width: min(1180px, 92vw);
+  margin: clamp(4rem, 8vw, 7rem) auto 0;
+  border: var(--dash);
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--sky-wash);
+}
+
+.dn-proof-photo {
+  margin: 0;
+}
+
+.dn-proof-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dn-proof-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: clamp(1.75rem, 4vw, 3rem);
+}
+
+.dn-proof-copy h2 {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  line-height: 1.15;
+  color: var(--leaf-deep);
+}
+
+.dn-proof-copy p {
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.dn-proof-copy .squiggle {
+  align-self: flex-start;
+}
+
+/* ---------- Other ways ---------- */
+
+.dn-ways {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 2.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dn-way {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.5rem;
+  border-radius: 16px;
+  background: var(--leaf-wash);
+  border: 2px solid rgba(118, 176, 112, 0.35);
+}
+
+/* Pinned up by different people. */
+.dn-way:nth-child(2) {
+  transform: translateY(1.25rem);
+}
+
+.dn-way h3 {
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.dn-way p {
+  flex: 1;
+  line-height: 1.55;
+}
+
+.dn-way .squiggle {
+  align-self: flex-start;
+}
+
+/* ---------- FAQ ---------- */
+
+.dn-faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 1.5rem clamp(2rem, 6vw, 5rem);
+  align-items: start;
+}
+
+.dn-faq-intro p {
+  max-width: 34ch;
+  margin-top: 0.9rem !important;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.dn-faq-list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+/* Open/close motion copied from the homepage FAQ (FAQ.css) so every
+   dropdown on the site moves the same way. */
+.dn-faq-item {
+  --faq-pop-scale: 1.018;
+  --faq-pop-tilt: -0.3deg;
+
+  border: var(--dash);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+  interpolate-size: allow-keywords;
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease,
+    background 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dn-faq-item:hover {
+    box-shadow: 0 6px 12px rgba(19, 47, 30, 0.18);
+    transform: translateY(-2px);
+  }
+
+  .dn-faq-item:not([open]) summary:hover .dn-faq-chevron {
+    transform: translateY(3px);
+  }
+}
+
+.dn-faq-item:has(summary:active) {
+  transform: scale(0.985);
+  transition-duration: 0.09s;
+}
+
+@keyframes dn-faq-pop {
+  0% {
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    transform: scale(var(--faq-pop-scale)) rotate(var(--faq-pop-tilt));
+  }
+  70% {
+    transform: scale(0.997) rotate(0.2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.dn-faq-item[open] {
+  background: var(--sky-wash);
+  animation: dn-faq-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dn-faq-item summary {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 1.25rem;
+  font-weight: 600;
+  font-size: 1.08rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.dn-faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.dn-faq-chevron {
+  flex-shrink: 0;
+  font-size: 0.9rem;
+  color: var(--leaf-deep);
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dn-faq-item[open] .dn-faq-chevron {
+  transform: rotate(180deg);
+}
+
+.dn-faq-item::details-content {
+  block-size: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition:
+    block-size 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s ease,
+    content-visibility 0.42s allow-discrete;
+}
+
+.dn-faq-item[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+@keyframes dn-faq-answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dn-faq-item[open] p {
+  animation: dn-faq-answer-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.dn-faq-item p {
+  padding: 0 1.25rem 1.2rem !important;
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+@media screen and (max-width: 768px) {
+  .dn-faq-item {
+    --faq-pop-scale: 1.012;
+    --faq-pop-tilt: -0.2deg;
+  }
+
+  .dn-faq-item[open] {
+    animation-duration: 0.38s;
+  }
+
+  .dn-faq-chevron {
+    transition-duration: 0.34s;
+  }
+
+  .dn-faq-item[open] p {
+    animation-duration: 0.3s;
+    animation-delay: 0.04s;
+  }
+
+  .dn-faq-item::details-content {
+    transition-duration: 0.32s, 0.2s, 0.32s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dn-faq-item::details-content {
+    transition: none;
+  }
+
+  .dn-faq-item,
+  .dn-faq-item[open],
+  .dn-faq-item[open] p,
+  .dn-faq-chevron {
+    animation: none;
+    transition: none;
+  }
+
+  .dn-faq-item:hover,
+  .dn-faq-item:has(summary:active) {
+    transform: none;
+  }
+}
+
+.dn-legal {
+  margin-top: 1.5rem !important;
+  font-size: 0.88rem;
+  opacity: 0.75;
+}
+
+/* ---------- Closing ---------- */
+
+.dn-close {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  width: min(1180px, 92vw);
+  margin: clamp(5rem, 9vw, 8rem) auto clamp(3rem, 6vw, 5rem);
+  padding: clamp(3rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+  border-radius: 20px;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: center;
+}
+
+.dn-close-kiwi {
+  width: 120px;
+  margin-top: calc(-1 * clamp(5rem, 9vw, 6.5rem));
+  transform: rotate(-6deg);
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
+}
+
+.dn-close h2 {
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+  color: var(--sky-pale);
+}
+
+.dn-close p {
+  max-width: 56ch;
+  text-align: center;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+
+.dn-close .dn-btn {
+  margin-top: 0.75rem;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  /* One column: keep the stars out of the reading line. */
+  .dn .dn-star-c,
+  .dn .dn-star-d,
+  .dn .dn-star-f {
+    display: none;
+  }
+
+  .dn-hero,
+  .dn-give-inner,
+  .dn-where-grid,
+  .dn-proof {
+    grid-template-columns: 1fr;
+  }
+
+  .dn-hero-photo {
+    max-width: 520px;
+  }
+
+  .dn-give-inner .dn-receipt-wrap {
+    width: min(100%, 400px);
+  }
+
+
+  .dn-ways,
+  .dn-faq {
+    grid-template-columns: 1fr;
+  }
+
+  .dn-way:nth-child(2) {
+    transform: none;
+  }
+
+  .dn-proof-photo img {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+@media (max-width: 600px) {
+  .dn .dn-star {
+    display: none;
+  }
+
+  .dn-photo-stack {
+    min-height: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  .dn-snap {
+    position: relative;
+    width: 100%;
+  }
+
+  .dn-tape-seam {
+    display: none;
+  }
+
+  .dn-btn-big {
+    width: 100%;
+  }
+
+  /* A smaller receipt on phones, so it doesn't take over the screen. */
+  .dn-give-inner .dn-receipt-wrap {
+    width: min(100%, 320px);
+    margin: 0 auto;
+    padding-top: 3.9rem;
+  }
+
+  .dn-receipt-kiwi {
+    right: 1.2rem;
+    width: 72px;
+  }
+
+  .dn-printer {
+    height: 20px;
+  }
+
+  .dn-receipt {
+    padding: 1.25rem 1.1rem 1.75rem;
+    font-size: 0.82rem;
+    --zig: 10px;
+  }
+
+  .dn-receipt-head {
+    padding-bottom: 0.75rem;
+  }
+
+  .dn-receipt-shop {
+    font-size: 0.95rem;
+  }
+
+  .dn-receipt-meta {
+    font-size: 0.7rem;
+  }
+
+  .dn-receipt-lines {
+    min-height: 4rem;
+    padding: 0.75rem 0;
+  }
+
+  .dn-receipt-line {
+    padding: 0.25rem 0;
+  }
+
+  .dn-receipt-item small {
+    font-size: 0.68rem;
+  }
+
+  .dn-receipt-total {
+    padding-top: 0.7rem;
+    font-size: 1rem;
+  }
+
+  .dn-receipt-sub {
+    font-size: 0.8rem;
+  }
+
+  .dn-receipt-thanks {
+    margin-top: 0.9rem !important;
+    font-size: 1.25rem;
+  }
+
+  .dn-receipt-barcode {
+    height: 32px;
+    margin: 0.75rem auto 0.5rem;
+  }
+
+  .dn-receipt-fine {
+    font-size: 0.66rem;
+  }
+
+  .dn .dn-stamp {
+    font-size: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dn-feed {
+    transition: none;
+  }
+
+  .dn-underline .dn-scribble path,
+  .dn .dn-freq-note,
+  .dn-receipt-line,
+  .dn-receipt-kiwi,
+  .dn-receipt.is-printing,
+  .dn-receipt.is-dropping,
+  .dn-receipt.is-printing .dn-receipt-thanks,
+  .dn-receipt-thanks,
+  .dn .dn-stamp {
+    animation: none;
+  }
+
+  .dn-polaroid:hover,
+  .dn-btn:hover,
+  .dn-chip:hover span {
+    animation: none;
+  }
+}
