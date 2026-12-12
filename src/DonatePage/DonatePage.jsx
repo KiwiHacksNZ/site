@@ -612,6 +612,15 @@ export default function DonatePage() {
                 Opens our secure Emerge Pay page in a new tab, where you pay by
                 card. Choosing your own? Type the amount in there.
               </p>
+              <p className="dn-give-note">
+                Want to give more than $500? Email{" "}
+                <a
+                  href={`mailto:${ORG.email}?subject=${encodeURIComponent("Donating to KiwiHacks")}`}
+                >
+                  {ORG.email}
+                </a>{" "}
+                and we&apos;ll sort it out with you.
+              </p>
               {/* STRIPE (disabled):
               <button
                 type="button"
