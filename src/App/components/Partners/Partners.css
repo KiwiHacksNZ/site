@@ -64,7 +64,7 @@
 .partner {
   display: flex;
   flex-direction: column;
-  /* Tinted, not white: some partner logos (e.g. xyz-white-logo.svg) are white. */
+  /* Tinted, not white: some partner logos are white. */
   background-color: rgba(118, 176, 112, 0.3);
   width: 200px;
   height: 160px;
