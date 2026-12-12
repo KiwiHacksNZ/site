@@ -12,9 +12,12 @@ export const DONATE_URL =
 // preset amount in the Emerge app (payment request with a set amount) and
 // paste it here. An amount with no link here uses DONATE_URL, and the donor
 // types the amount on Emerge's page instead.
-export const DONATE_AMOUNT_URLS = {
-  50: "https://pay.emerge.nz/kiwihacks?data=3SjT73XNRjI3cExpw5-Pjpb-0cvRVaEFooZ2iJ0VBfAyf5XpOMT03YNo8KUQAmoDHp7_hOi9TixYq1iLMhVRlM_0sU6h99Q4EmIroU4748g0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7Hn6CdF3v9uIL26zA07ySTQvf5F1s6cQy50N--eKz_MRg",
-};
+// TODO: paste the per-amount Emerge links here, e.g.
+//   10: "https://pay.emerge.nz/kiwihacks?data=…",
+//   25: "https://pay.emerge.nz/kiwihacks?data=…",
+// Until an amount is listed here, the button opens DONATE_URL (the blank page)
+// and the donor types the amount on Emerge's page.
+export const DONATE_AMOUNT_URLS = {};
 
 // Emerge Pay's default per-payment limit is $500. Bigger amounts get an
 // "email us" note instead of the button. Raise this if Emerge raises ours.
