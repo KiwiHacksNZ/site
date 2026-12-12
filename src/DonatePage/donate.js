@@ -1,12 +1,25 @@
 // Everything on the donate page that someone other than a developer might need
 // to change lives here: where the money goes, and what each amount buys.
 
-// The Donate button starts a Stripe Checkout session through /api/donate,
-// which needs STRIPE_SECRET_KEY set on the server. Any whole-dollar amount in
-// this range works, one-off or monthly. If Stripe isn't set up (or is down),
-// the button falls back to emailing the team.
+// Where the Donate button sends people: KiwiHacks' Emerge Pay page. Get the
+// full link (including ?data=…) from the Emerge app; the short
+// pay.emerge.nz/kiwihacks on its own doesn't load the payment form. It has no
+// fixed amount, so donors type the amount on Emerge's page.
+export const DONATE_URL =
+  "https://pay.emerge.nz/kiwihacks?data=ivnATKhsEldqGPAHuBEyqFwqMe9y7lJkwZZ5hQjDHW3wz194t5rZO-qt9r56-hofNRzTzhFmw9PaXk8tEKj0muJPXPfIJdtq2i_yHjOxmOE0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7Gew_6OZy8PXY0d3zkilb56";
+
+// Links that open Emerge Pay with the amount already filled in. Make one per
+// preset amount in the Emerge app (payment request with a set amount) and
+// paste it here. An amount with no link here uses DONATE_URL, and the donor
+// types the amount on Emerge's page instead.
+export const DONATE_AMOUNT_URLS = {
+  50: "https://pay.emerge.nz/kiwihacks?data=3SjT73XNRjI3cExpw5-Pjpb-0cvRVaEFooZ2iJ0VBfAyf5XpOMT03YNo8KUQAmoDHp7_hOi9TixYq1iLMhVRlM_0sU6h99Q4EmIroU4748g0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7Hn6CdF3v9uIL26zA07ySTQvf5F1s6cQy50N--eKz_MRg",
+};
+
+// Emerge Pay's default per-payment limit is $500. Bigger amounts get an
+// "email us" note instead of the button. Raise this if Emerge raises ours.
 export const MIN_AMOUNT = 1;
-export const MAX_AMOUNT = 10000;
+export const MAX_AMOUNT = 500;
 
 export const PRESET_AMOUNTS = [10, 25, 50, 100, 250];
 export const DEFAULT_AMOUNT = 50;
@@ -109,11 +122,11 @@ export const FAQS = [
   },
   {
     q: "How do I pay?",
-    a: "By card, through Stripe. Stripe handles the payment, so your card details never touch our site.",
+    a: "By card, on our secure Emerge Pay page (Emerge is our bank). The payment is handled there, so your card details never touch our site.",
   },
   {
-    q: "Can I stop a monthly donation?",
-    a: "Yep, any time. Email team@kiwihacks.org and we'll cancel it. No awkward questions.",
+    q: "Can I give monthly?",
+    a: "Not through the site yet. You can set up an automatic payment from your bank to ours, so email team@kiwihacks.org and we'll send you our account details.",
   },
   {
     q: "Can my company give instead?",

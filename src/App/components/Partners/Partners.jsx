@@ -95,7 +95,7 @@ export default function Partners() {
         <div className="support-card support-card-donate" data-role="donate-cta">
           <h3 className="mono">Donate</h3>
           <p>
-            Not a company? Anyone can chip in, once or monthly. Ten dollars is
+            Not a company? Anyone can chip in, by card. Ten dollars is
             pizza for two at a lock-in, and fifty feeds a student for a whole
             hackathon.
           </p>
