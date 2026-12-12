@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
+// STRIPE (disabled): the typed amount box also uses useId.
+import { useEffect, useRef, useState } from "react";
 import { FaChevronDown } from "react-icons/fa6";
 import "./DonatePage.css";
 import Navbar from "../Navbar/Navbar";
@@ -8,8 +9,7 @@ import { ORG } from "../org";
 import {
   DONATE_URL,
   DONATE_AMOUNT_URLS,
-  MIN_AMOUNT,
-  MAX_AMOUNT,
+  // STRIPE (disabled): MIN_AMOUNT, MAX_AMOUNT,
   PRESET_AMOUNTS,
   DEFAULT_AMOUNT,
   SPEND,
@@ -20,14 +20,68 @@ import {
 
 const nzd = (n) => `$${n.toLocaleString("en-NZ")}`;
 
-// For gifts over the Emerge Pay limit: email the team instead.
-function emailHref(amount) {
-  const subject = encodeURIComponent(`Donating ${nzd(amount)} to KiwiHacks`);
-  const body = encodeURIComponent(
-    `Kia ora KiwiHacks team,\n\nI'd like to donate ${nzd(amount)} (NZD). How do I pay?\n\nThanks!`,
-  );
-  return `mailto:${ORG.email}?subject=${subject}&body=${body}`;
-}
+// ---- STRIPE (disabled) ----------------------------------------------------
+// Kept for when KiwiHacks sets up Stripe. To turn it back on, search this
+// folder (and src/pages/api/_donate.js, astro.config.mjs, donate.astro) for
+// STRIPE and uncomment each block.
+//
+// // Used when Stripe isn't configured or can't be reached.
+// function emailHref(amount, monthly) {
+//   const what = `${nzd(amount)}${monthly ? " a month" : ""}`;
+//   const subject = encodeURIComponent(`Donating ${what} to KiwiHacks`);
+//   const body = encodeURIComponent(
+//     `Kia ora KiwiHacks team,\n\nI'd like to donate ${what} (NZD). How do I pay?\n\nThanks!`,
+//   );
+//   return `mailto:${ORG.email}?subject=${subject}&body=${body}`;
+// }
+//
+// // Asks the server for a Stripe Checkout session. Returns its URL, or null if
+// // donations aren't set up so the caller can fall back to email.
+// async function startCheckout(amount, monthly) {
+//   const res = await fetch("/api/donate", {
+//     method: "POST",
+//     headers: { "Content-Type": "application/json" },
+//     body: JSON.stringify({ amount, monthly }),
+//   });
+//   if (res.status === 503) return null;
+//   const data = await res.json().catch(() => ({}));
+//   if (!res.ok || !data.url) {
+//     throw new Error(data.error || "Couldn't start checkout.");
+//   }
+//   return data.url;
+// }
+//
+// function FrequencyToggle({ monthly, setMonthly }) {
+//   return (
+//     <fieldset className="dn-freq">
+//       <legend className="dn-visually-hidden">How often?</legend>
+//       <label className="dn-freq-option">
+//         <input
+//           type="radio"
+//           name="frequency"
+//           checked={!monthly}
+//           onChange={() => setMonthly(false)}
+//         />
+//         <span>One-off</span>
+//       </label>
+//       <label className="dn-freq-option">
+//         <input
+//           type="radio"
+//           name="frequency"
+//           checked={monthly}
+//           onChange={() => setMonthly(true)}
+//         />
+//         <span>Monthly</span>
+//       </label>
+//       {monthly && (
+//         <p className="dn-freq-note allow-motion">
+//           monthly lets us plan ahead ♥
+//         </p>
+//       )}
+//     </fieldset>
+//   );
+// }
+// ---- end STRIPE -----------------------------------------------------------
 
 // The thank-you on the card gets louder as the amount goes up.
 function thanksFor(amount) {
@@ -307,16 +361,14 @@ function ScribbleWord({ children }) {
 }
 
 function AmountPicker({ amount, setAmount }) {
-  const otherId = useId();
-  const isPreset = PRESET_AMOUNTS.includes(amount);
-  const [otherText, setOtherText] = useState(isPreset ? "" : String(amount));
-
   return (
     <fieldset className="dn-picker">
       <legend className="mono">How much?</legend>
+      {/* STRIPE (disabled):
       <p className="dn-psst allow-motion" aria-hidden="true">
         psst. try $42
       </p>
+      */}
       <div className="dn-chips">
         {PRESET_AMOUNTS.map((value) => (
           <label key={value} className="dn-chip">
@@ -324,17 +376,22 @@ function AmountPicker({ amount, setAmount }) {
               type="radio"
               name="amount"
               value={value}
-              checked={amount === value && otherText === ""}
-              onChange={() => {
-                setOtherText("");
-                setAmount(value);
-              }}
+              checked={amount === value}
+              onChange={() => setAmount(value)}
             />
             <span>{nzd(value)}</span>
           </label>
         ))}
       </div>
 
+      {/* STRIPE (disabled): the "type your own" box. Emerge Pay can't take an
+          amount from us, so a typed amount is handled by the "Choose your own
+          amount" button instead. To bring it back, also restore otherText:
+            const otherId = useId();
+            const isPreset = PRESET_AMOUNTS.includes(amount);
+            const [otherText, setOtherText] = useState(isPreset ? "" : String(amount));
+          and use `amount === value && otherText === ""` / setOtherText("") on the chips. */}
+      {/* STRIPE (disabled):
       <label className="dn-other" htmlFor={otherId}>
         <span className="mono">or type your own</span>
         <span className="dn-other-field">
@@ -358,6 +415,7 @@ function AmountPicker({ amount, setAmount }) {
           </span>
         </span>
       </label>
+      */}
     </fieldset>
   );
 }
@@ -366,14 +424,79 @@ export default function DonatePage() {
   const [amount, setAmount] = useState(DEFAULT_AMOUNT);
   // The "THANK YOU" stamp stays on its sheet; the next sheet prints clean.
   const [stamped, setStamped] = useState(false);
-  const canGive = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
-  const prefilledUrl = DONATE_AMOUNT_URLS[amount];
+  const donateUrl = DONATE_AMOUNT_URLS[amount] || DONATE_URL;
+
+  // STRIPE (disabled): checkout state and handlers. Also needs
+  //   export default function DonatePage({ returnedFromStripe = false })
+  //   const [monthly, setMonthly] = useState(false);
+  //   const canGive = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
+  // and MIN_AMOUNT / MAX_AMOUNT imported from ./donate.
+  //   const [status, setStatus] = useState("idle"); // idle | loading | error
+  //   const [error, setError] = useState("");
+  //   const [thanked, setThanked] = useState(returnedFromStripe);
+  //
+  //   // Stripe sends people back to /donate?thanks=1&session_id=…; tidy the URL so
+  //   // a refresh or a shared link doesn't show the thank-you again.
+  //   useEffect(() => {
+  //     if (returnedFromStripe) window.history.replaceState(null, "", "/donate");
+  //   }, [returnedFromStripe]);
+  //
+  //   async function handleDonate(e) {
+  //     e.preventDefault();
+  //     if (!canGive || status === "loading") return;
+  //     setStamped(true);
+  //     setStatus("loading");
+  //     setError("");
+  //     try {
+  //       const url = await startCheckout(amount, monthly);
+  //       window.location.assign(url || emailHref(amount, monthly));
+  //       if (!url) setStatus("idle");
+  //     } catch (err) {
+  //       setStatus("error");
+  //       setError(
+  //         `${err.message} Try again, or email ${ORG.email} and we'll sort it out.`,
+  //       );
+  //     }
+  //   }
+  //
+  //   // Coming back from Stripe via the browser's back button restores this page
+  //   // from cache with the button still spinning.
+  //   useEffect(() => {
+  //     const reset = (e) => e.persisted && setStatus("idle");
+  //     window.addEventListener("pageshow", reset);
+  //     return () => window.removeEventListener("pageshow", reset);
+  //   }, []);
 
   return (
     <>
       <Navbar />
 
       <main className="dn">
+        {/* STRIPE (disabled):
+        {thanked && (
+          <div className="dn-thanks" role="status">
+            <img
+              src="/assets/kiwihackslogo.png"
+              alt=""
+              aria-hidden="true"
+              width="48"
+              height="48"
+            />
+            <p>
+              <b>Thank you!</b> Your donation went through. Stripe is emailing
+              you a receipt, and we&apos;ll put every dollar to good use.
+            </p>
+            <button
+              type="button"
+              className="dn-thanks-close"
+              aria-label="Dismiss"
+              onClick={() => setThanked(false)}
+            >
+              ×
+            </button>
+          </div>
+        )}
+        */}
         {/* ---------- Hero ---------- */}
         <section className="dn-hero" aria-labelledby="dn-title">
           <div className="dn-hero-copy">
@@ -461,51 +584,69 @@ export default function DonatePage() {
                 it.
               </p>
 
+              {/* STRIPE (disabled):
+              <FrequencyToggle monthly={monthly} setMonthly={setMonthly} />
+              */}
               <AmountPicker amount={amount} setAmount={setAmount} />
 
-              {canGive ? (
+              <div className="dn-give-actions">
                 <a
                   className="dn-btn dn-btn-primary dn-btn-big"
-                  href={prefilledUrl || DONATE_URL}
+                  href={donateUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setStamped(true)}
                 >
                   <b>Donate {nzd(amount)}</b>
                 </a>
-              ) : (
-                <span
-                  className="dn-btn dn-btn-primary dn-btn-big is-disabled"
-                  aria-disabled="true"
+                <a
+                  className="dn-btn dn-btn-own"
+                  href={DONATE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
-                  <b>
-                    {amount > MAX_AMOUNT
-                      ? `Up to ${nzd(MAX_AMOUNT)} here`
-                      : "Pick an amount"}
-                  </b>
-                </span>
-              )}
+                  <b>Choose your own amount</b>
+                </a>
+              </div>
+              <p className="dn-give-note">
+                Opens our secure Emerge Pay page in a new tab, where you pay by
+                card. Choosing your own? Type the amount in there.
+              </p>
+              {/* STRIPE (disabled):
+              <button
+                type="button"
+                className={`dn-btn dn-btn-primary dn-btn-big${canGive ? "" : " is-disabled"}`}
+                aria-disabled={!canGive || status === "loading"}
+                aria-busy={status === "loading"}
+                onClick={handleDonate}
+              >
+                <b>
+                  {status === "loading"
+                    ? "Opening checkout…"
+                    : canGive
+                      ? `Donate ${nzd(amount)}${monthly ? " a month" : ""}`
+                      : amount > MAX_AMOUNT
+                        ? `Up to ${nzd(MAX_AMOUNT)} here`
+                        : "Pick an amount"}
+                </b>
+              </button>
               <p className="dn-give-note" aria-live="polite">
-                {amount > MAX_AMOUNT ? (
+                {status === "error" ? (
+                  <span className="dn-give-error">{error}</span>
+                ) : amount > MAX_AMOUNT ? (
                   <>
                     For more than {nzd(MAX_AMOUNT)}, email{" "}
-                    <a href={emailHref(amount)}>{ORG.email}</a> and we&apos;ll
-                    sort it out together.
-                  </>
-                ) : prefilledUrl ? (
-                  <>
-                    Opens our secure Emerge Pay page in a new tab, with{" "}
-                    {nzd(amount)} filled in. Pay by card there.
+                    <a href={emailHref(amount, monthly)}>{ORG.email}</a> and
+                    we&apos;ll sort it out together.
                   </>
                 ) : (
                   <>
-                    Opens our secure Emerge Pay page in a new tab. Pay by card
-                    there and enter{" "}
-                    <b>{canGive ? nzd(amount) : "your amount"}</b> as the
-                    amount.
+                    Pay securely by card with Stripe.
+                    {monthly && " Cancel any time."}
                   </>
                 )}
               </p>
+              */}
             </div>
 
             <Receipt

@@ -1,6 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import DonatePage from '../DonatePage/DonatePage.jsx';
+
+// STRIPE (disabled): Stripe Checkout sends donors back here with ?thanks=1.
+// Uncomment and pass returnedFromStripe={returnedFromStripe} to DonatePage.
+// const returnedFromStripe = Astro.url.searchParams.get('thanks') === '1';
 ---
 
 <Layout title="Donate | KiwiHacks">

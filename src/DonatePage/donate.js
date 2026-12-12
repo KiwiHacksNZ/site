@@ -6,19 +6,27 @@
 // pay.emerge.nz/kiwihacks on its own doesn't load the payment form. It has no
 // fixed amount, so donors type the amount on Emerge's page.
 export const DONATE_URL =
-  "https://pay.emerge.nz/kiwihacks?data=ivnATKhsEldqGPAHuBEyqFwqMe9y7lJkwZZ5hQjDHW3wz194t5rZO-qt9r56-hofNRzTzhFmw9PaXk8tEKj0muJPXPfIJdtq2i_yHjOxmOE0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7Gew_6OZy8PXY0d3zkilb56";
+  "https://pay.emerge.nz/kiwihacks?data=mVFvpRQr0jKhMIlcNiNtZC5knA1OHmstxDsghrhEE1snK9wCjWRY4F1La4pBkTjD4hcmBnhfhXQOAl9TmwxTiEsp5m26Y-g0b6YyI7MLXZ00EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7Gew_6OZy8PXY0d3zkilb56";
 
-// Links that open Emerge Pay with the amount already filled in. Make one per
-// preset amount in the Emerge app (payment request with a set amount) and
-// paste it here. An amount with no link here uses DONATE_URL, and the donor
-// types the amount on Emerge's page instead.
-// TODO: paste the per-amount Emerge links here, e.g.
-//   10: "https://pay.emerge.nz/kiwihacks?data=…",
-//   25: "https://pay.emerge.nz/kiwihacks?data=…",
-// Until an amount is listed here, the button opens DONATE_URL (the blank page)
-// and the donor types the amount on Emerge's page.
-export const DONATE_AMOUNT_URLS = {};
+// Links that open Emerge Pay with the amount already filled in, one per
+// preset amount, made in the Emerge app (payment request with a set amount).
+// An amount with no link here (e.g. a typed one) uses DONATE_URL, and the
+// donor types the amount on Emerge's page instead.
+export const DONATE_AMOUNT_URLS = {
+  10:
+    "https://pay.emerge.nz/kiwihacks?data=VfHggYLqBSAC393fLCSidZX90NXfZAnarNbuAKJUveMuPzqJSa2hPakJhgYJHoRRcZ9ArFbjtR0aIYzYzWdhsM6tdxY4-ji505dZbDvwCNs0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7EPZC_4dZmm6H3DcNeLyN8w0DH2CRMp6UWf1KEhwsUiPP8bAW58bpRSb1kHa7NAPdqew_6OZy8PXY0d3zkilb56",
+  25:
+    "https://pay.emerge.nz/kiwihacks?data=e9oNMZwoXHcQ2Wy0ee27y3WTXPwtz1H3lVl3elvtXvi4ev8VDXlAQe00yV352htuDjp-k-x7PAh_Rke2w1UAFdjgoz3aWISam3vzoxJE4yA0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7EEjkzqqRQ1S39HZpXn45ba0DH2CRMp6UWf1KEhwsUiPL7MleCaV3Jx05SsrGmeiROew_6OZy8PXY0d3zkilb56",
+  50:
+    "https://pay.emerge.nz/kiwihacks?data=gaizJwDozCjZQTZBX3eq_hscSLUV91ynOJ8vgLM8-JqAbTG3HF5MLSeksv6wIknEYvB-t-qWMrv7TkY0cThRjavS8I9PU2yfWY202znghig0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7Hn6CdF3v9uIL26zA07ySTQ0DH2CRMp6UWf1KEhwsUiPJINrVSln4MNOgyeP3YCnV6ew_6OZy8PXY0d3zkilb56",
+  100:
+    "https://pay.emerge.nz/kiwihacks?data=4av3dF7q9tbdYBxmyt2pAGBd4lvHAV_GiVoUY2QzNSZeaWBgSou_ctaCfhaCWJLWzaRmvsHpUN_XpltGFFu6NhOAQ7I2JJBhNsZWgbK1WfU0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7Gvy-6JrOW8AmSa9NZ3FkvcbOhkKTUTbrzkDdlEUZC8dDqjoid2O81C0eXiiwk-s4N39qDTXavXrBG4nOfyr7cx",
+  250:
+    "https://pay.emerge.nz/kiwihacks?data=MzetsENU0pZhrsMX0rpOcAF0ToPVOun_mUu21RhR6sGcoGea-Fi0jxDt68HQ1uVBOJ2qxzSkgMomjW9n6oZ0xmHEKGHXVOrYv3Z13f5UFwA0EyUZUH4RPB4sZMgt5J-23SAu9NHpb-H40uNviwIkHcpW3mRbwo1GLitUXczvZrF0qEBUvnW3pjofRe-c2IQgSclm1j97QwdMtFwsJSmcNXLQGEENedDwaekuZZeej7FyGmxQ_hqcHuQRB1C4WjolbOhkKTUTbrzkDdlEUZC8dMWkaJfKHayKGBjnBaIBcNd39qDTXavXrBG4nOfyr7cx",
+};
 
+// Only used by the "type your own" box, which is disabled for now (see
+// STRIPE in DonatePage.jsx). With Stripe the limit was MAX_AMOUNT = 10000.
 // Emerge Pay's default per-payment limit is $500. Bigger amounts get an
 // "email us" note instead of the button. Raise this if Emerge raises ours.
 export const MIN_AMOUNT = 1;
@@ -127,6 +135,15 @@ export const FAQS = [
     q: "How do I pay?",
     a: "By card, on our secure Emerge Pay page (Emerge is our bank). The payment is handled there, so your card details never touch our site.",
   },
+  // STRIPE (disabled): FAQ answers for when donations go through Stripe.
+  // {
+  //   q: "How do I pay?",
+  //   a: "By card, through Stripe. Stripe handles the payment, so your card details never touch our site.",
+  // },
+  // {
+  //   q: "Can I stop a monthly donation?",
+  //   a: "Yep, any time. Email team@kiwihacks.org and we'll cancel it. No awkward questions.",
+  // },
   {
     q: "Can I give monthly?",
     a: "Not through the site yet. You can set up an automatic payment from your bank to ours, so email team@kiwihacks.org and we'll send you our account details.",
