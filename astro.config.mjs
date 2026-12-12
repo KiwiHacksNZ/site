@@ -1,4 +1,4 @@
-import { defineConfig } from "astro/config";
+import { defineConfig, envField } from "astro/config";
 import react from "@astrojs/react";
 import vercel from "@astrojs/vercel";
 import sanity from "@sanity/astro";
@@ -30,6 +30,18 @@ const sanityIntegrations = PUBLIC_SANITY_PROJECT_ID
 export default defineConfig({
   integrations: [...sanityIntegrations, react()],
   output: "server",
+  env: {
+    schema: {
+      // Server-only and read at runtime: never sent to the browser and never
+      // baked into the build. Optional so the site still builds without it
+      // (the donate button then falls back to email).
+      STRIPE_SECRET_KEY: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+    },
+  },
   adapter: vercel(),
   redirects: {
     "/discord": "https://discord.gg/SNdNUQ4Vp7",

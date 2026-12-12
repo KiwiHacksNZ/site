@@ -1,3 +1,4 @@
+import { STRIPE_SECRET_KEY } from "astro:env/server";
 import { MIN_AMOUNT, MAX_AMOUNT } from "../../DonatePage/donate";
 
 // Starts a Stripe Checkout session for a donation and hands back its URL.
@@ -18,7 +19,7 @@ const json = (body, status = 200) =>
   });
 
 export async function POST({ request, url }) {
-  const secretKey = import.meta.env.STRIPE_SECRET_KEY;
+  const secretKey = STRIPE_SECRET_KEY;
   if (!secretKey) {
     return json({ error: "Donations aren't set up yet." }, 503);
   }
