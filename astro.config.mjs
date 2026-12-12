@@ -30,6 +30,19 @@ const sanityIntegrations = PUBLIC_SANITY_PROJECT_ID
 export default defineConfig({
   integrations: [...sanityIntegrations, react()],
   output: "server",
+  // STRIPE (disabled): uncomment with src/pages/api/_donate.js. Also change the
+  // first import to: import { defineConfig, envField } from "astro/config";
+  // env: {
+  //   schema: {
+  //     // Server-only and read at runtime: never sent to the browser and never
+  //     // baked into the build. Optional so the site still builds without it.
+  //     STRIPE_SECRET_KEY: envField.string({
+  //       context: "server",
+  //       access: "secret",
+  //       optional: true,
+  //     }),
+  //   },
+  // },
   adapter: vercel(),
   redirects: {
     "/discord": "https://discord.gg/SNdNUQ4Vp7",
@@ -48,6 +61,8 @@ export default defineConfig({
       "https://docs.google.com/document/d/1ck6-ESzkWb7PadIQX_ifBKSJMPxpNK-LlxT3_3YLtvk/edit",
     "/parents":
       "https://docs.google.com/document/d/1ck6-ESzkWb7PadIQX_ifBKSJMPxpNK-LlxT3_3YLtvk/edit",
+    "/give": "/donate",
+    "/donations": "/donate",
     "/safeguarding-policy": "/safeguarding",
     "/child-safety": "/safeguarding",
     "/coc": "/code-of-conduct",

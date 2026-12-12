@@ -73,21 +73,38 @@ export default function Partners() {
         </div>
       ))}
 
-      <p className="partner-text" data-role="partner-cta">
-        {" "}
-        Partnering with KiwiHacks supports the next generation of New Zealand
-        builders, and puts your brand in front of the students, whānau, and
-        mentors who come to our events.
-      </p>
-      <br />
-      <p className="partner-text" data-role="partner-contact">
-        If you would like to partner with KiwiHacks, email{" "}
-        <a href="mailto:team@kiwihacks.org">team@kiwihacks.org</a>.
-      </p>
-      <br />
-      <p className="partner-text" data-role="partner-thanks">
-        We reply fast, and we&apos;re grateful for every bit of support.
-      </p>
+      {/* Two ways to help: companies partner, anyone can donate. Side by
+          side so donating is as easy to spot as sponsoring. */}
+      <div className="partner-support">
+        <div className="support-card" data-role="partner-cta">
+          <h3 className="mono">Partner with us</h3>
+          <p>
+            Partnering with KiwiHacks supports the next generation of New
+            Zealand builders, and puts your brand in front of the students,
+            whānau, and mentors who come to our events. We reply fast.
+          </p>
+          <a
+            className="support-link"
+            href="mailto:team@kiwihacks.org?subject=Partnering%20with%20KiwiHacks"
+            data-role="partner-contact"
+          >
+            Email team@kiwihacks.org &rarr;
+          </a>
+        </div>
+
+        <div className="support-card support-card-donate" data-role="donate-cta">
+          <h3 className="mono">Donate</h3>
+          {/* STRIPE (disabled): with Stripe, say "chip in, once or monthly". */}
+          <p>
+            Not a company? Anyone can chip in, by card. Ten dollars is
+            pizza for two at a lock-in, and fifty feeds a student for a whole
+            hackathon.
+          </p>
+          <a className="support-button display" href="/donate">
+            Donate to KiwiHacks
+          </a>
+        </div>
+      </div>
     </section>
   );
 }

@@ -37,6 +37,15 @@
   color: #36c6fb;
 }
 
+/* Narrow laptops: tighter spacing, and wrap rather than run off the edge. */
+@media only screen and (min-width: 769px) and (max-width: 1100px) {
+  .nav-links {
+    gap: 0.6rem 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+
 /* ── Sign-up button in navbar ── */
 .nav-signup {
   padding: 0.5em;
