@@ -39,6 +39,9 @@ export default function Footer() {
           <a href={`mailto:${ORG.email}`}>{ORG.email}</a>
         </p>
         <p className="footer-text-piece">
+          <a href="/donate">Donate to KiwiHacks</a>
+        </p>
+        <p className="footer-text-piece">
           <a
             href="https://github.com/KiwiHacksNZ/site"
             target="_blank"

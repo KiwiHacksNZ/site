@@ -39,6 +39,10 @@ const PAGES = {
     description:
       "How KiwiHacks keeps the high schoolers at our events safe: our safeguarding commitments, the people responsible, and how to raise a concern.",
   },
+  "/donate": {
+    description:
+      "Donate to KiwiHacks and help us run more free hackathons, lock-ins, and workshops for New Zealand high schoolers. See exactly what your money pays for.",
+  },
   "/status": {
     description: "Live status of KiwiHacks services and event sign-ups.",
   },

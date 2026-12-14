@@ -155,3 +155,83 @@
     max-height: 62px;
   }
 }
+
+/* ---------- Partner / donate cards ---------- */
+
+.partner-support {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  width: min(95%, 920px);
+  margin: 1rem auto 1rem;
+  text-align: left;
+}
+
+.support-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 1.75rem;
+  border: 1.5px dashed var(--dark-green);
+  border-radius: 15px;
+  background-color: rgba(118, 176, 112, 0.18);
+}
+
+.partnerships .support-card h3 {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--very-dark-green);
+}
+
+/* App.css sets p widths (50%, or 90% !important on phones); cards size their own. */
+.partnerships .support-card p {
+  width: auto !important;
+  margin: 0;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1.55;
+  flex: 1;
+}
+
+.support-link {
+  color: var(--very-dark-green);
+  font-weight: 600;
+}
+
+.support-button {
+  align-self: flex-start;
+  padding: 0.85rem 2rem;
+  border: 1.5px dashed var(--very-dark-green);
+  border-radius: 15px;
+  background: var(--medium-green);
+  color: var(--very-dark-green);
+  font-size: 1.15rem;
+  text-decoration: none;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.support-button:hover {
+  background: #88bc82;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 6px rgba(0, 0, 0, 0.2);
+}
+
+@media screen and (max-width: 768px) {
+  .partner-support {
+    grid-template-columns: 1fr;
+  }
+
+  .support-button {
+    align-self: stretch;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-button:hover {
+    transform: none;
+  }
+}
