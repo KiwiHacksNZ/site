@@ -114,7 +114,7 @@ export const OTHER_WAYS = [
   },
   {
     title: "Give in kind",
-    body: "Venue space, software, domains, food, hardware. Canva, .xyz, and Potentia already do. Stuff is just as useful as money.",
+    body: "Venue space, software, domains, food, hardware. Canva and Potentia already do. Stuff is just as useful as money.",
     href: "mailto:team@kiwihacks.org?subject=In-kind%20support%20for%20KiwiHacks",
     linkText: "Email the team",
   },
@@ -129,7 +129,7 @@ export const OTHER_WAYS = [
 export const FAQS = [
   {
     q: "Who am I actually giving to?",
-    a: "KiwiHacks Incorporated, a New Zealand non-profit incorporated society. Our constitution says no profits go to members, and the whole team are unpaid student volunteers. Every dollar goes to running KiwiHacks.",
+    a: "KiwiHacks Incorporated, a New Zealand non-profit incorporated society. Our constitution says no profits go to members. Every dollar goes to running KiwiHacks.",
   },
   {
     q: "How do I pay?",

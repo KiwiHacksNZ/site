@@ -508,8 +508,7 @@ export default function DonatePage() {
               Everything KiwiHacks runs is free for students, and it always will
               be: hackathons, monthly lock-ins, workshops, and a community of
               teenagers who build things. Donations let us run more of it, in
-              more places, for more people. Every dollar goes to KiwiHacks, and
-              the whole team are unpaid high schoolers.
+              more places, for more people. Every dollar goes to KiwiHacks.
             </p>
             <div className="dn-hero-actions">
               <a className="dn-btn dn-btn-primary" href="#give">
@@ -539,12 +538,6 @@ export default function DonatePage() {
               aria-hidden="true"
             />
             <figure className="dn-polaroid">
-              <img
-                className="dn-tape dn-tape-a"
-                src="/assets/tape.png"
-                alt=""
-                aria-hidden="true"
-              />
               <div className="dn-paper">
                 <img
                   src="/assets/gallery/kh26-group.jpg"
