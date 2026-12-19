@@ -30,6 +30,23 @@ const sanityIntegrations = PUBLIC_SANITY_PROJECT_ID
 export default defineConfig({
   integrations: [...sanityIntegrations, react()],
   output: "server",
+  // Squaremap allows same-origin frames. Serve its public map through Vite
+  // in development so localhost and LAN previews can embed it too.
+  vite: {
+    server: {
+      proxy: {
+        "/survival/map/": {
+          target: "https://mc.kiwihacks.com",
+          changeOrigin: true,
+          bypass(req) {
+            if (req.method !== "GET" && req.method !== "HEAD") return false;
+            delete req.headers.cookie;
+            delete req.headers.authorization;
+          },
+        },
+      },
+    },
+  },
   // STRIPE (disabled): uncomment with src/pages/api/_donate.js. Also change the
   // first import to: import { defineConfig, envField } from "astro/config";
   // env: {
@@ -67,6 +84,8 @@ export default defineConfig({
     "/child-safety": "/safeguarding",
     "/coc": "/code-of-conduct",
     "/conduct": "/code-of-conduct",
+    // Existing sign-in bookmarks from the game servers site.
+    "/play/login": "https://mc.kiwihacks.com/login",
     "/privacy": "/privacy-policy",
     "/nova-akl-mentors-sheet":
       "https://drive.google.com/file/d/1josXmaASoc66Zbrc5FZvuFxWoiReDWlQ/view?usp=drive_link",

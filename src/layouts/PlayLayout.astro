@@ -1,0 +1,46 @@
+---
+import Layout from "./Layout.astro";
+import Navbar from "../Navbar/Navbar.jsx";
+import "../App/components/Footer/Footer.css";
+import { ORG } from "../org.js";
+
+const links = [
+  { href: "/play", label: "Home" },
+  { href: "/play#games", label: "Games" },
+  { href: "/play#join", label: "How to join" },
+  { href: "/play/code-of-conduct", label: "Rules" },
+  { href: "/", label: "KiwiHacks" },
+];
+---
+
+<Layout {...Astro.props}>
+  <Navbar client:load links={links} />
+  <slot />
+  <footer>
+    <div class="footer-signature-container">
+      <img
+        src="/assets/signatures.png"
+        width="1584"
+        height="396"
+        alt="Signatures of the KiwiHacks team"
+        class="signatures"
+        draggable="false"
+      />
+    </div>
+    <div class="footer-text">
+      <p class="footer-text-piece">© 2026 {ORG.legalName}</p>
+      <p class="footer-text-piece">Built with ❤️ by teens, for teens.</p>
+      <p class="footer-text-piece footer-legal">
+        Not affiliated with Mojang, Microsoft or any game we host.
+      </p>
+    </div>
+    <div class="footer-important-links">
+      <p>Important Links</p>
+      <a href="/about">About Us</a>
+      <a href="/contact">Contact</a>
+      <a href="/play/code-of-conduct">Code of Conduct</a>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/status">Status</a>
+    </div>
+  </footer>
+</Layout>

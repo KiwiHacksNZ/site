@@ -1,0 +1,56 @@
+[
+  {
+    "id": "minecraft",
+    "name": "Minecraft",
+    "kind": "Survival · Java and Bedrock",
+    "summary": "Plain survival on Minecraft 26.3. Build something, explore, don't burn down anyone else's house.",
+    "status": {
+      "type": "controller",
+      "servers": [
+        "survival"
+      ],
+      "players": "https://mc.kiwihacks.com/survival/map/tiles/players.json"
+    },
+    "connect": [
+      {
+        "label": "Java",
+        "value": "play.kiwihacks.org",
+        "note": "1.21.5 to 26.3"
+      },
+      {
+        "label": "Bedrock",
+        "value": "play.kiwihacks.org",
+        "note": "port 19132"
+      }
+    ],
+    "worlds": [
+      {
+        "name": "Overworld",
+        "id": "minecraft_overworld",
+        "map": "/play/survival/map/?world=minecraft_overworld"
+      },
+      {
+        "name": "The Nether",
+        "id": "minecraft_the_nether",
+        "map": "/play/survival/map/?world=minecraft_the_nether"
+      },
+      {
+        "name": "The End",
+        "id": "minecraft_the_end",
+        "map": "/play/survival/map/?world=minecraft_the_end"
+      }
+    ],
+    "join": [
+      "The first time you join, you land in a quiet login lobby with an 8-character code. Go to mc.kiwihacks.com/login on any device, type the code, and sign in with your KiwiHacks Account (it needs Discord linked).",
+      "That's it. The server moves you into Survival by itself, and next time you go straight in."
+    ],
+    "primary": {
+      "label": "Link your account",
+      "href": "https://mc.kiwihacks.com/login"
+    },
+    "secondary": {
+      "label": "Open the live map",
+      "href": "/play/survival/map/"
+    }
+  }
+]

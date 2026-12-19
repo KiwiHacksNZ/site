@@ -1,0 +1,25 @@
+---
+import PlayLayout from "../../layouts/PlayLayout.astro";
+import PlayHero from "../../Play/PlayHero.jsx";
+import Games from "../../Play/Games.jsx";
+import games from "../../Play/games.json";
+---
+
+<PlayLayout
+  title="KiwiHacks Game Servers"
+  description="Game servers run by KiwiHacks, for KiwiHackers. Sign in with your KiwiHacks Account and play."
+>
+  <img
+    class="logo"
+    src="/assets/kiwihackslogo.png"
+    alt="KiwiHacks Kiwi Bird"
+    fetchpriority="high"
+    width="150"
+    height="150"
+    draggable="false"
+  />
+  <main>
+    <PlayHero client:load />
+    <Games client:load games={games} />
+  </main>
+</PlayLayout>
