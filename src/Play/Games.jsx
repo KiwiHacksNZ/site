@@ -42,7 +42,7 @@ function GameCard({ game, result }) {
 
 const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-// Turns "play.kiwihacks.org" style addresses in join text into <code>.
+// Turns "play.kiwihacks.com" style addresses in join text into <code>.
 function JoinParagraph({ text, game }) {
   const addresses = [...new Set((game.connect ?? []).map((c) => c.value))];
   const action = game.primary?.href?.replace(/^https?:\/\//, "");
