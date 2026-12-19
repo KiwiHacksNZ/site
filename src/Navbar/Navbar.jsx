@@ -1,7 +1,19 @@
 import { useState } from "react";
 import "./Navbar.css";
 
-export default function Navbar() {
+const siteLinks = [
+  { href: "/", label: "Home" },
+  { href: "/#nova", label: "Events" },
+  { href: "/about", label: "About" },
+  { href: "/#community", label: "Community" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/showcase", label: "Projects" },
+  { href: "/team", label: "Team" },
+  { href: "/donate", label: "Donate" },
+  { href: "/contact", label: "Contact" },
+];
+
+export default function Navbar({ links = siteLinks }) {
   const [isOpen, setIsOpen] = useState(false);
 
   const toggle = () => setIsOpen((prev) => !prev);
@@ -13,6 +25,7 @@ export default function Navbar() {
         className={`hamburger ${isOpen ? "open" : ""}`}
         onClick={toggle}
         aria-label="Toggle navigation"
+        aria-expanded={isOpen}
         type="button"
       >
         <span className="bar" />
@@ -21,18 +34,12 @@ export default function Navbar() {
       </button>
 
       <div className={`nav-links ${isOpen ? "open" : ""}`}>
-        <a href="../" className="nav-link" onClick={close}>Home</a>
-        <a href="../#nova" className="nav-link" onClick={close}>Events</a>
-        <a href="../about" className="nav-link" onClick={close}>About</a>
-        <a href="../#community" className="nav-link" onClick={close}>Community</a>
-        <a href="../#faq" className="nav-link" onClick={close}>FAQ</a>
-        <a href="../showcase" className="nav-link" onClick={close}>Projects</a>
-        <a href="../team" className="nav-link" onClick={close}>Team</a>
-        <a href="../donate" className="nav-link" onClick={close}>Donate</a>
-        <a href="../contact" className="nav-link" onClick={close}>Contact</a>
+        {links.map(({ href, label }) => (
+          <a key={href} href={href} className="nav-link" onClick={close}>{label}</a>
+        ))}
         <a
           className="nav-signup"
-          href="../discord"
+          href="/discord"
           target="_blank"
           rel="noopener noreferrer"
           onClick={close}

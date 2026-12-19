@@ -69,7 +69,7 @@ export default function CodeOfConduct() {
               <li>The KiwiHacks Discord server and any other KiwiHacks online spaces</li>
               <li>
                 KiwiHacks Game Servers, which also follow the separate Game Server Terms of Service at{" "}
-                <a href="https://play.kiwihacks.com/code-of-conduct">play.kiwihacks.com/code-of-conduct</a>
+                <a href="/play/code-of-conduct">kiwihacks.com/play/code-of-conduct</a>
               </li>
               <li>KiwiHacks GitHub repositories</li>
               <li>KiwiHacks Hosted In Person and Virtual Events</li>
