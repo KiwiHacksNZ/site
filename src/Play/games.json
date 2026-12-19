@@ -14,12 +14,12 @@
     "connect": [
       {
         "label": "Java",
-        "value": "play.kiwihacks.org",
-        "note": "1.21.5 to 26.3"
+        "value": "play.kiwihacks.com",
+        "note": "1.21.5 to 26.4"
       },
       {
         "label": "Bedrock",
-        "value": "play.kiwihacks.org",
+        "value": "play.kiwihacks.com",
         "note": "port 19132"
       }
     ],
