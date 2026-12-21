@@ -63,6 +63,16 @@ export default function PrivacyPolicy() {
                 privacy terms set by Discord.
               </li>
               <li>
+                <strong>Donations</strong> - if you donate on our{" "}
+                <a href="/partners">partners page</a>, Stripe collects your
+                card, name and email to process the payment and send your
+                receipt. Your card details never reach us. If you add a name or
+                message for our supporters wall, we store it with the payment
+                and only show it once an organiser has approved it. You can
+                give anonymously or hide the amount, and ask us to take your
+                entry down at any time.
+              </li>
+              <li>
                 <strong>Basic site analytics</strong> - anonymised, aggregated
                 usage data (such as pages visited and general location) via
                 Vercel Analytics, to help us understand how the site is used.
@@ -92,7 +102,8 @@ export default function PrivacyPolicy() {
               Your information is only accessible to the KiwiHacks organising
               team, on a need-to-know basis. We use a small number of trusted
               third-party services to help us run KiwiHacks, including Fillout
-              (event sign-up forms), Brevo (email newsletters), and Google
+              (event sign-up forms), Brevo (email newsletters), Stripe
+              (donations), and Google
               Workspace (internal record-keeping and communication). These
               providers only process your information on our behalf and under
               their own security and privacy terms.

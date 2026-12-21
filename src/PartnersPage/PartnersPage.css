@@ -1,4 +1,4 @@
-/* Donate page. Scoped under .dn so the site-wide `p { width: 50% }` and
+/* Partners page. Scoped under .dn so the site-wide `p { width: 50% }` and
    centred text don't leak in. */
 
 .dn {
@@ -125,6 +125,14 @@
 }
 
 .dn-btn-light:hover {
+  background: var(--sky-pale);
+}
+
+.dn-btn-outline {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.dn-btn-outline:hover {
   background: var(--sky-pale);
 }
 
@@ -398,11 +406,10 @@
   font-size: 1.15rem;
 }
 
-/* STRIPE (disabled): styles for the one-off/monthly toggle, the checkout
-   error and loading states, and the thank-you banner. Uncomment with the
-   matching code in DonatePage.jsx.
+/* Checkout: the one-off/monthly toggle, the error and loading states, and
+   the thank-you banner. */
 
-( One-off / Monthly: a two-way switch cut from the same dashed paper. )
+/* One-off / Monthly: a two-way switch cut from the same dashed paper. */
 .dn-freq {
   display: flex;
   flex-wrap: wrap;
@@ -450,7 +457,7 @@
   border-radius: 0 14px 14px 0;
 }
 
-( Butt the two halves together into one switch, despite the row's gap. )
+/* Butt the two halves together into one switch, despite the row's gap. */
 .dn-freq-option + .dn-freq-option {
   margin-left: calc(-1rem - 1.5px);
 }
@@ -469,7 +476,7 @@
   outline-offset: 3px;
 }
 
-( Margin note that only appears for monthly. )
+/* Margin note that only appears for monthly. */
 .dn .dn-freq-note {
   font-family: "ABeeZee", sans-serif;
   font-size: 1rem;
@@ -489,7 +496,7 @@
   opacity: 0.8;
 }
 
-( Shown after Stripe sends someone back from a successful payment. )
+/* Shown after Stripe sends someone back from a successful payment. */
 .dn-thanks {
   display: flex;
   align-items: center;
@@ -535,7 +542,6 @@
     margin: 1rem 16px 0;
   }
 }
-*/
 
 .dn-picker {
   margin: 1.25rem 0 1.75rem;
@@ -1612,5 +1618,199 @@
   .dn-btn:hover,
   .dn-chip:hover span {
     animation: none;
+  }
+}
+
+/* ---------- Partners page additions ---------- */
+
+.dn-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Two ways to back us: companies on the left, everyone else on the right. */
+.dn-paths,
+.dn-wall {
+  width: min(1180px, 92vw);
+  margin: 0 auto;
+  padding: clamp(3rem, 6vw, 5rem) 0;
+}
+
+.dn-path-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dn-path {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 18px;
+  border: var(--dash);
+  background: var(--sky-wash);
+  scroll-margin-top: 6rem;
+}
+
+.dn-path:first-child {
+  background: var(--leaf-wash);
+}
+
+.dn-path h3 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+}
+
+.dn-path > p:not(.dn-path-kicker) {
+  flex: 1;
+  line-height: 1.6;
+}
+
+.dn .dn-path-kicker {
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.dn-path-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 0.5rem;
+}
+
+/* Wall details in the give form. */
+.dn-wall-fields {
+  display: grid;
+  gap: 0.9rem;
+  margin: 1.5rem 0 1.25rem;
+  padding: 1.1rem 1.2rem 1.2rem;
+  border: 1.5px dashed rgba(19, 47, 30, 0.45);
+  border-radius: 16px;
+}
+
+.dn-wall-fields legend {
+  padding: 0 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.dn-field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+
+.dn-field small {
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.dn-field input,
+.dn-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.6rem 0.8rem;
+  border: 1.5px solid rgba(19, 47, 30, 0.6);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.dn-field input:disabled {
+  background: #ecf0eb;
+}
+
+.dn-field input:focus-visible,
+.dn-field textarea:focus-visible,
+.dn-check input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.dn-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.dn-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.dn-check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--leaf-deep);
+}
+
+.dn-give-form .dn-btn {
+  border-style: dashed;
+}
+
+/* The supporters wall. */
+.dn-wall-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dn-wall-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.1rem 1.2rem;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid rgba(19, 47, 30, 0.2);
+  box-shadow: var(--shadow);
+}
+
+.dn .dn-wall-who {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.dn-wall-message {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.dn .dn-wall-date {
+  margin-top: auto;
+  font-size: 0.8rem;
+  opacity: 0.65;
+}
+
+.dn-wall-more {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .dn-path-list {
+    grid-template-columns: 1fr;
   }
 }
