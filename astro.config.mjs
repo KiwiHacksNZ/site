@@ -1,4 +1,5 @@
 import { defineConfig, envField } from "astro/config";
+import node from "@astrojs/node";
 import react from "@astrojs/react";
 import vercel from "@astrojs/vercel";
 import sanity from "@sanity/astro";
@@ -47,6 +48,7 @@ export default defineConfig({
       },
     },
   },
+
   env: {
     schema: {
       // Server-only and read at runtime: never sent to the browser and never
@@ -60,7 +62,10 @@ export default defineConfig({
       }),
     },
   },
-  adapter: vercel(),
+  // Vercel sets VERCEL=1 during its builds. Anywhere else (Orchard, local) builds
+  // a standalone Node server, which `bun run start` launches.
+  adapter: process.env.VERCEL ? vercel() : node({ mode: "standalone" }),
+
   redirects: {
     "/discord": "https://discord.gg/SNdNUQ4Vp7",
     "/chat": "https://discord.gg/SNdNUQ4Vp7",
