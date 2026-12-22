@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "start": "HOST=0.0.0.0 node ./dist/server/entry.mjs",
     "lint": "eslint .",
     "preview": "astro preview"
   },
   "dependencies": {
+    "@astrojs/node": "11.0.2",
     "@astrojs/react": "^6.0.1",
     "@astrojs/vercel": "^11.0.2",
     "@sanity/astro": "^3.5.0",
