@@ -66,8 +66,7 @@ export default defineConfig({
   adapter: process.env.VERCEL ? vercel() : node({ mode: "standalone" }),
   redirects: {
     "/hackathons": "/events",
-    // TODO: swap in the real Fillout form URL before merging.
-    "/submit-event": "https://kiwihacks.fillout.com/community-event",
+    "/submit-event": "https://hackthiskiwi.fillout.com/community-event-request",
     "/discord": "https://discord.gg/SNdNUQ4Vp7",
     "/chat": "https://discord.gg/SNdNUQ4Vp7",
     "/community": "https://discord.gg/SNdNUQ4Vp7",
