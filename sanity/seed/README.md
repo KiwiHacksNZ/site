@@ -9,7 +9,9 @@ sed "s#__DIR__#$PWD#g" events.ndjson | npx sanity dataset import - -p "$PUBLIC_S
 ```
 
 The IDs are fixed, so running it again replaces those four events instead of
-duplicating them. Check the dates in Studio afterwards: the Nova start date
-and the Daydream and Scrapyard times are estimates.
+duplicating them, and overwrites any edits made to them in Studio.
+
+The dates come from each event's own site: nova.kiwihacks.org,
+daydream.hackclub.com/auckland and scrapyard.hackclub.com/auckland.
 
 Once imported, this folder can be deleted.
