@@ -43,7 +43,7 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
-// The schema dates carry no timezone ("2026-09-28T09:00"), so new Date() would
+// The schema dates carry no timezone ("2026-09-26T07:30"), so new Date() would
 // read them as local and land a day early once formatted. Read the parts off
 // the string instead and never build a Date at all.
 function parts(stamp) {
