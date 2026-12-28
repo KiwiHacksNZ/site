@@ -23,8 +23,8 @@
   {
     "name": "FireEyes",
     "url": "https://fireeyes.xyz",
-    "logo": "fireeyes-logo.svg",
-    "alt": "FireEyes Logo",
+    "logo": "fireeyes-powered-by-axia-labs.svg",
+    "alt": "FireEyes, powered by Axia Labs",
     "tier": "silver"
   },
   {
@@ -33,13 +33,6 @@
     "logo": "doai-logo.png",
     "alt": "Do AI Logo",
     "tier": "silver"
-  },
-  {
-    "name": ".xyz domains",
-    "url": "https://www.gen.xyz/",
-    "logo": "xyz-white-logo.svg",
-    "alt": ".xyz domains Logo",
-    "tier": "in-kind"
   },
   {
     "name": "Canva",

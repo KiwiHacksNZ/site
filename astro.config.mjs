@@ -1,4 +1,5 @@
 import { defineConfig } from "astro/config";
+import node from "@astrojs/node";
 import react from "@astrojs/react";
 import vercel from "@astrojs/vercel";
 import sanity from "@sanity/astro";
@@ -30,7 +31,39 @@ const sanityIntegrations = PUBLIC_SANITY_PROJECT_ID
 export default defineConfig({
   integrations: [...sanityIntegrations, react()],
   output: "server",
-  adapter: vercel(),
+  // Squaremap allows same-origin frames. Serve its public map through Vite
+  // in development so localhost and LAN previews can embed it too.
+  vite: {
+    server: {
+      proxy: {
+        "/survival/map/": {
+          target: "https://mc.kiwihacks.com",
+          changeOrigin: true,
+          bypass(req) {
+            if (req.method !== "GET" && req.method !== "HEAD") return false;
+            delete req.headers.cookie;
+            delete req.headers.authorization;
+          },
+        },
+      },
+    },
+  },
+  // STRIPE (disabled): uncomment with src/pages/api/_donate.js. Also change the
+  // first import to: import { defineConfig, envField } from "astro/config";
+  // env: {
+  //   schema: {
+  //     // Server-only and read at runtime: never sent to the browser and never
+  //     // baked into the build. Optional so the site still builds without it.
+  //     STRIPE_SECRET_KEY: envField.string({
+  //       context: "server",
+  //       access: "secret",
+  //       optional: true,
+  //     }),
+  //   },
+  // },
+  // Vercel sets VERCEL=1 during its builds. Anywhere else (Orchard, local) builds
+  // a standalone Node server, which `bun run start` launches.
+  adapter: process.env.VERCEL ? vercel() : node({ mode: "standalone" }),
   redirects: {
     "/hackathons": "/events",
     // TODO: swap in the real Fillout form URL before merging.
@@ -51,10 +84,14 @@ export default defineConfig({
       "https://docs.google.com/document/d/1ck6-ESzkWb7PadIQX_ifBKSJMPxpNK-LlxT3_3YLtvk/edit",
     "/parents":
       "https://docs.google.com/document/d/1ck6-ESzkWb7PadIQX_ifBKSJMPxpNK-LlxT3_3YLtvk/edit",
+    "/give": "/donate",
+    "/donations": "/donate",
     "/safeguarding-policy": "/safeguarding",
     "/child-safety": "/safeguarding",
     "/coc": "/code-of-conduct",
     "/conduct": "/code-of-conduct",
+    // Existing sign-in bookmarks from the game servers site.
+    "/play/login": "https://mc.kiwihacks.com/login",
     "/privacy": "/privacy-policy",
     "/nova-akl-mentors-sheet":
       "https://drive.google.com/file/d/1josXmaASoc66Zbrc5FZvuFxWoiReDWlQ/view?usp=drive_link",

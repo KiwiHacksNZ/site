@@ -1,0 +1,30 @@
+---
+import Layout from "../../../layouts/Layout.astro";
+
+const map = new URL("https://mc.kiwihacks.com/survival/map/");
+// Preserve the view from a shared squaremap link.
+for (const key of ["world", "x", "z", "zoom"]) {
+  const value = Astro.url.searchParams.get(key);
+  if (value) map.searchParams.set(key, value);
+}
+const embedUrl = import.meta.env.DEV ? map.pathname + map.search : map.href;
+---
+
+<Layout
+  title="Survival Map | KiwiHacks Game Servers"
+  description="Explore the KiwiHacks Minecraft Survival map."
+>
+  <main>
+    <iframe src={embedUrl} title="KiwiHacks Minecraft Survival map" allowfullscreen></iframe>
+  </main>
+</Layout>
+
+<style>
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    border: 0;
+  }
+</style>

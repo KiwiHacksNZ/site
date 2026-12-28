@@ -64,7 +64,9 @@ export const faqs = [
     answer: (
       <>
         Yes, completely free to attend. Food, mentors, workshops, and swag are
-        all covered by our sponsors. Cost is never a barrier at KiwiHacks.
+        all covered by our sponsors and by people who{" "}
+        <a href="/donate">donate</a> to keep it that way. Cost is never a
+        barrier at KiwiHacks.
       </>
     ),
   },
