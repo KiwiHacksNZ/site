@@ -1,3 +1,5 @@
+import { ORG } from "../org";
+
 // Everything on the donate page that someone other than a developer might need
 // to change lives here: where the money goes, and what each amount buys.
 
@@ -84,56 +86,61 @@ export function buildReceipt(amount) {
   return { lines, leftover: remaining };
 }
 
+// An email to the team with the subject already filled in.
+export const emailTeam = (subject) =>
+  `mailto:${ORG.email}?subject=${encodeURIComponent(subject)}`;
+
 // Where the money actually goes, in words. Keep this in step with the About
 // page's "How we're funded" section.
 export const SPEND = [
   {
-    title: "Free hackathons",
-    body: "24 hours to build something with a team, with food, mentors, workshops, and swag included. We've run them in Auckland, Wellington, and Christchurch, and we want to reach more cities.",
+    title: "24-hour hackathons",
+    body: "Dinner, snacks, breakfast, mentors, workshops and swag. We've done Auckland, Wellington and Christchurch so far, and we'd like to do more cities.",
   },
   {
     title: "Monthly lock-ins",
-    body: "Once a month, KiwiHackers come into the office from 10am to 4pm to work on projects together. There's always pizza.",
+    body: "Once a month we open the office from 10am to 4pm and KiwiHackers come in to work on projects. We buy the pizza.",
   },
   {
-    title: "Workshops and hardware",
-    body: "Beginner workshops, plus the microcontrollers, sensors, and wires that students turn into robots.",
+    title: "Hardware",
+    body: "Microcontrollers, sensors and a lot of jumper wires for our beginner workshops. Plenty of it ends up inside robots.",
   },
   {
-    title: "Everything behind the scenes",
-    body: "Domains, hosting, and the tools that run sign-ups, the showcase, and our community, so KiwiHackers keep building between events.",
+    title: "Website and sign-ups",
+    body: "Domains, hosting, and the tools we use for sign-ups and the project showcase.",
   },
 ];
 
 export const OTHER_WAYS = [
   {
-    title: "Sponsor KiwiHacks",
-    body: "Companies keep KiwiHacks running. We'll put your logo in front of hundreds of NZ's most curious teenagers and say thank you loudly.",
-    href: "/contact",
-    linkText: "Talk to us about sponsoring",
+    title: "Sponsor us",
+    body: "If you work somewhere that might sponsor KiwiHacks, we'd love to talk. Your logo goes in front of hundreds of high schoolers who like making things.",
+    href: emailTeam("Sponsoring KiwiHacks"),
+    linkText: "Email us about sponsoring",
   },
   {
-    title: "Give in kind",
-    body: "Venue space, software, domains, food, hardware. Canva and Potentia already do. Stuff is just as useful as money.",
-    href: "mailto:team@kiwihacks.org?subject=In-kind%20support%20for%20KiwiHacks",
-    linkText: "Email the team",
+    title: "Give us stuff",
+    body: "Venues, food, hardware, software, domains. Canva and Potentia already help out this way.",
+    href: emailTeam("In-kind support for KiwiHacks"),
+    linkText: "Email us about what you've got",
   },
   {
     title: "Mentor for a night",
-    body: "Know how to code, design, or build hardware? Come help a team get unstuck at 1am. It's more fun than it sounds.",
-    href: "/contact",
-    linkText: "Offer to mentor",
+    body: "If you can code, design or build hardware, come help a team that's stuck at 1am. It's more fun than it sounds.",
+    href: emailTeam("Mentoring at KiwiHacks"),
+    linkText: "Email us about mentoring",
   },
 ];
 
+// Any mention of the team email in an answer turns into a link on the page.
 export const FAQS = [
   {
-    q: "Who am I actually giving to?",
-    a: "KiwiHacks Incorporated, a New Zealand non-profit incorporated society. Our constitution says no profits go to members. Every dollar goes to running KiwiHacks.",
+    q: "Who am I giving to?",
+    a: "KiwiHacks Incorporated, a non-profit incorporated society in New Zealand. All of it goes to running KiwiHacks.",
   },
   {
     q: "How do I pay?",
-    a: "By card, on our secure Emerge Pay page (Emerge is our bank). The payment is handled there, so your card details never touch our site.",
+    a: "By card, on our Emerge Pay page (Emerge is our bank). They handle the payment, so we never see your card details.",
   },
   // STRIPE (disabled): FAQ answers for when donations go through Stripe.
   // {
@@ -145,15 +152,19 @@ export const FAQS = [
   //   a: "Yep, any time. Email team@kiwihacks.org and we'll cancel it. No awkward questions.",
   // },
   {
+    q: "Can I claim it on tax?",
+    a: "No. Donations to KiwiHacks aren't tax deductible, and you can't claim a donation tax credit for them.",
+  },
+  {
     q: "Can I give monthly?",
-    a: "Not through the site yet. You can set up an automatic payment from your bank to ours, so email team@kiwihacks.org and we'll send you our account details.",
+    a: "Not through the site yet, but you can set up an automatic payment from your bank. Email team@kiwihacks.org and we'll send you our account number.",
   },
   {
     q: "Can my company give instead?",
-    a: "Absolutely, and for bigger amounts sponsorship is usually the better fit: you get thanked properly on the site and at events. Get in touch and we'll sort it out.",
+    a: "Yep. For bigger amounts it's usually better to sponsor us, because then we can thank you on the site and at events. Email team@kiwihacks.org and we'll sort it out.",
   },
   {
     q: "Is a small donation worth it?",
-    a: "Honestly, yes. Ten dollars is pizza for two people at a lock-in. KiwiHacks is built out of lots of small things.",
+    a: "Yep. $10 is pizza for two people at a lock-in.",
   },
 ];
