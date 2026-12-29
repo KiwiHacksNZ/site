@@ -834,14 +834,6 @@ export default function DonatePage() {
             alt=""
             aria-hidden="true"
           />
-          <img
-            className="dn-close-kiwi"
-            src="/assets/kiwihackslogo.png"
-            alt=""
-            aria-hidden="true"
-            width="140"
-            height="140"
-          />
           <h2 id="dn-close-title" className="display">
             Thank you. Seriously.
           </h2>
@@ -852,7 +844,7 @@ export default function DonatePage() {
             one of them.
           </p>
           <a className="dn-btn dn-btn-light" href="#give">
-            <b>Pick an amount &uarr;</b>
+            <b>Pick an amount</b>
           </a>
         </section>
       </main>

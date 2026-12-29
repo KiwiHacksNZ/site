@@ -1440,16 +1440,9 @@
   text-align: center;
 }
 
-.dn-close-kiwi {
-  width: 120px;
-  margin-top: calc(-1 * clamp(5rem, 9vw, 6.5rem));
-  transform: rotate(-6deg);
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
-}
-
 .dn-close h2 {
   font-size: clamp(2.2rem, 5vw, 3.6rem);
-  color: var(--sky-pale);
+  color: #c5dcbf;
 }
 
 .dn-close p {
