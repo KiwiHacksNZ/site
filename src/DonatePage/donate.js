@@ -1,4 +1,4 @@
-import { ORG } from "../org";
+import { ORG, SUPPORTER_FORM_URL, MENTOR_FORM_URL } from "../org";
 
 // Everything on the donate page that someone other than a developer might need
 // to change lives here: where the money goes, and what each amount buys.
@@ -113,30 +113,26 @@ export const SPEND = [
   },
 ];
 
-// Paste the Fillout sponsor form's link here. While it's empty, the sponsor
-// card opens an email to the team instead.
-export const SPONSOR_FORM_URL = "";
-
 export const OTHER_WAYS = [
   {
     title: "Sponsor us",
     body: "If you work somewhere that aligns with KiwiHacks' mission, we'd love to talk! Your logo goes in front of hundreds of high schoolers who like making things.",
-    href: SPONSOR_FORM_URL || emailTeam("Sponsoring KiwiHacks"),
-    linkText: SPONSOR_FORM_URL
-      ? "Fill out the sponsor form"
-      : "Email us about sponsoring",
+    href: SUPPORTER_FORM_URL,
+    linkText: "Fill out the sponsor form",
   },
   {
     title: "Give us stuff",
     body: "Venues, food, hardware, software, domains. Canva and Potentia already help out this way.",
-    href: emailTeam("In-kind support for KiwiHacks"),
-    linkText: "Email us about what you've got",
+    href: SUPPORTER_FORM_URL,
+    linkText: "Tell us what you've got",
   },
   {
     title: "Mentor for a night",
     body: "If you can code, design or build hardware, come help a team that's stuck at 1am. It's more fun than it sounds.",
-    href: emailTeam("Mentoring at KiwiHacks"),
-    linkText: "Email us about mentoring",
+    href: MENTOR_FORM_URL || emailTeam("Mentoring at KiwiHacks"),
+    linkText: MENTOR_FORM_URL
+      ? "Fill out the mentor form"
+      : "Email us about mentoring",
   },
 ];
 
@@ -169,7 +165,9 @@ export const FAQS = [
   },
   {
     q: "Can my company give instead?",
-    a: "Yep. For bigger amounts it's usually better to sponsor us, because then we can thank you on the site and at events. Email team@kiwihacks.org and we'll sort it out.",
+    a: "Yep. For bigger amounts it's usually better to sponsor us, because then we can thank you on the site and at events.",
+    href: SUPPORTER_FORM_URL,
+    linkText: "Fill out our supporter form",
   },
   {
     q: "Is a small donation worth it?",

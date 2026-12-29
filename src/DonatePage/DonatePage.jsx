@@ -98,6 +98,22 @@ function linkEmail(text) {
   );
 }
 
+// Links to other sites, like our Fillout forms, open in a new tab.
+const newTab = (href) =>
+  href.startsWith("https://")
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
+
+// The optional link at the end of a list item or FAQ answer.
+function TextLink({ href, linkText }) {
+  if (!href) return null;
+  return (
+    <a href={href} {...newTab(href)}>
+      {linkText}
+    </a>
+  );
+}
+
 // The thank-you on the card gets louder as the amount goes up.
 function thanksFor(amount) {
   if (amount >= 1000) return "ok wow. the kiwi is crying ♥";
@@ -701,13 +717,7 @@ export default function DonatePage() {
                     <li key={item.title}>
                       <h3>{item.title}</h3>
                       <p>
-                        {item.body}
-                        {item.href && (
-                          <>
-                            {" "}
-                            <a href={item.href}>{item.linkText}</a>
-                          </>
-                        )}
+                        {item.body} <TextLink {...item} />
                       </p>
                     </li>
                   ))}
@@ -788,7 +798,7 @@ export default function DonatePage() {
               <li key={way.title} className="dn-way">
                 <h3>{way.title}</h3>
                 <p>{way.body}</p>
-                <SquiggleLink href={way.href}>
+                <SquiggleLink href={way.href} {...newTab(way.href)}>
                   {way.linkText} &rarr;
                 </SquiggleLink>
               </li>
@@ -813,7 +823,7 @@ export default function DonatePage() {
             </p>
           </div>
           <div className="dn-faq-list allow-motion">
-            {FAQS.map(({ q, a }) => (
+            {FAQS.map(({ q, a, href, linkText }) => (
               <details key={q} className="dn-faq-item" name="dn-faq">
                 <summary className="mono">
                   {q}
@@ -822,7 +832,9 @@ export default function DonatePage() {
                     aria-hidden="true"
                   />
                 </summary>
-                <p>{linkEmail(a)}</p>
+                <p>
+                  {linkEmail(a)} <TextLink href={href} linkText={linkText} />
+                </p>
               </details>
             ))}
           </div>

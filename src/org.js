@@ -14,3 +14,10 @@ export const ORG = {
     "New Zealand",
   ],
 };
+
+// Where companies go to sponsor us or give in kind.
+export const SUPPORTER_FORM_URL = "https://kiwihacks.fillout.com/supporters";
+
+// Set this to https://kiwihacks.fillout.com/mentor once that form is
+// published. While it's empty, the mentor card opens an email instead.
+export const MENTOR_FORM_URL = "";
