@@ -95,28 +95,36 @@ export const emailTeam = (subject) =>
 export const SPEND = [
   {
     title: "24-hour hackathons",
-    body: "Dinner, snacks, breakfast, mentors, workshops and swag. We've done Auckland, Wellington and Christchurch so far, and we'd like to do more cities.",
+    body: "Dinner, snacks, breakfast, mentors, workshops and swag. We've done Auckland, Wellington and Christchurch so far, and we're planning to expand further across the country.",
   },
   {
     title: "Monthly lock-ins",
-    body: "Once a month we open the office from 10am to 4pm and KiwiHackers come in to work on projects. We buy the pizza.",
+    body: "Once a month, we open the office of one of our supporters from 10am to 4pm and KiwiHackers come in to work on projects. We buy the pizza.",
   },
   {
     title: "Hardware",
-    body: "Microcontrollers, sensors and a lot of jumper wires for our beginner workshops. Plenty of it ends up inside robots.",
+    body: "Microcontrollers, sensors and a lot of jumper wires for our beginner workshops. Plenty of it ends up inside robots and other incredible hardware projects.",
+    href: "/showcase",
+    linkText: "Check them out here!",
   },
   {
     title: "Website and sign-ups",
-    body: "Domains, hosting, and the tools we use for sign-ups and the project showcase.",
+    body: "Domains, hosting, and the organiser and attendee tools we use to run all of our events.",
   },
 ];
+
+// Paste the Fillout sponsor form's link here. While it's empty, the sponsor
+// card opens an email to the team instead.
+export const SPONSOR_FORM_URL = "";
 
 export const OTHER_WAYS = [
   {
     title: "Sponsor us",
-    body: "If you work somewhere that might sponsor KiwiHacks, we'd love to talk. Your logo goes in front of hundreds of high schoolers who like making things.",
-    href: emailTeam("Sponsoring KiwiHacks"),
-    linkText: "Email us about sponsoring",
+    body: "If you work somewhere that aligns with KiwiHacks' mission, we'd love to talk! Your logo goes in front of hundreds of high schoolers who like making things.",
+    href: SPONSOR_FORM_URL || emailTeam("Sponsoring KiwiHacks"),
+    linkText: SPONSOR_FORM_URL
+      ? "Fill out the sponsor form"
+      : "Email us about sponsoring",
   },
   {
     title: "Give us stuff",

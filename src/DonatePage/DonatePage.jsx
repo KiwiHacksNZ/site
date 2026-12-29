@@ -700,7 +700,15 @@ export default function DonatePage() {
                   {SPEND.map((item) => (
                     <li key={item.title}>
                       <h3>{item.title}</h3>
-                      <p>{item.body}</p>
+                      <p>
+                        {item.body}
+                        {item.href && (
+                          <>
+                            {" "}
+                            <a href={item.href}>{item.linkText}</a>
+                          </>
+                        )}
+                      </p>
                     </li>
                   ))}
                 </ul>
