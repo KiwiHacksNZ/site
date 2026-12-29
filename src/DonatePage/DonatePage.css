@@ -342,8 +342,17 @@
   pointer-events: none;
 }
 
+/* Stars sit behind the text and photos. Each section with stars is its own
+   layer, so they stay in front of that section's background. */
+.dn-hero,
+.dn-give,
+.dn-close {
+  isolation: isolate;
+}
+
 .dn-star {
   position: absolute;
+  z-index: -1;
   width: 120px;
   pointer-events: none;
   opacity: 0.9;
