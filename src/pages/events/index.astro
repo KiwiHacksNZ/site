@@ -70,7 +70,7 @@ const reverse = (list) => drifting.indexOf(list) % 2 === 1;
       <h2 id="community" class="mono">Community events</h2>
       <p class="projects-lede">
         Run by other groups for high schoolers, not by KiwiHacks. We check each one before it goes up.
-        {community.length === 0 && " Nothing listed right now."}
+        {community.length === 0 && " There's nothing here... yet."}
       </p>
       {theirs.length > 0 && <EventList client:visible events={theirs} reverse={reverse(theirs)} label="Community events" />}
       <SquiggleLink client:visible className="projects-more" href="/submit-event">
