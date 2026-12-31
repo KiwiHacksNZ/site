@@ -40,7 +40,10 @@
     "vite": "^8.4.5"
   },
   "overrides": {
+    "css-what": "^8.1.0",
+    "domutils": "^4.0.3",
     "js-yaml": "^3.15.2",
+    "minimatch": "^11.0.28",
     "path-to-regexp": "^6.3.0",
     "smol-toml": "^1.9.1"
   }
