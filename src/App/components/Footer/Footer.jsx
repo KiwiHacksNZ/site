@@ -24,7 +24,7 @@ export default function Footer() {
         </picture>
       </div>
       <div className="footer-text">
-        <p className="footer-text-piece">© 2026 {ORG.legalName}</p>
+        <p className="footer-text-piece">© 2027 {ORG.legalName}</p>
         <p className="footer-text-piece">
           Built with ❤️ by teens, for teens.
         </p>
