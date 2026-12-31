@@ -9,7 +9,7 @@ const siteLinks = [
   { href: "/#faq", label: "FAQ" },
   { href: "/showcase", label: "Projects" },
   { href: "/team", label: "Team" },
-  { href: "/donate", label: "Donate" },
+  { href: "/partners", label: "Support us" },
   { href: "/contact", label: "Contact" },
 ];
 

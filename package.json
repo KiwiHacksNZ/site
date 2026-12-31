@@ -8,7 +8,8 @@
     "build": "astro build",
     "start": "HOST=0.0.0.0 node ./dist/server/entry.mjs",
     "lint": "eslint .",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test \"src/**/*.test.js\""
   },
   "dependencies": {
     "@astrojs/node": "^11.2.2",

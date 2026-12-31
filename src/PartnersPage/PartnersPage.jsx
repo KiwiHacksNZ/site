@@ -1,15 +1,14 @@
-// STRIPE (disabled): the typed amount box also uses useId.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { FaChevronDown } from "react-icons/fa6";
-import "./DonatePage.css";
+import "./PartnersPage.css";
 import Navbar from "../Navbar/Navbar";
 import Footer from "../App/components/Footer/Footer";
+import Partners from "../App/components/Partners/Partners";
 import SquiggleLink from "../App/components/SquiggleLink";
 import { ORG } from "../org";
 import {
-  DONATE_URL,
-  DONATE_AMOUNT_URLS,
-  // STRIPE (disabled): MIN_AMOUNT, MAX_AMOUNT,
+  PARTNER_FORM_URL,
+  TIERS_URL,
   PRESET_AMOUNTS,
   DEFAULT_AMOUNT,
   SPEND,
@@ -17,71 +16,201 @@ import {
   FAQS,
   buildReceipt,
 } from "./donate";
+import {
+  MIN_AMOUNT,
+  MAX_AMOUNT,
+  WALL_NAME_MAX,
+  WALL_MESSAGE_MAX,
+  WALL_MIN_ENTRIES,
+} from "./checkout";
 
 const nzd = (n) => `$${n.toLocaleString("en-NZ")}`;
 
-// ---- STRIPE (disabled) ----------------------------------------------------
-// Kept for when KiwiHacks sets up Stripe. To turn it back on, search this
-// folder (and src/pages/api/_donate.js, astro.config.mjs, donate.astro) for
-// STRIPE and uncomment each block.
-//
-// // Used when Stripe isn't configured or can't be reached.
-// function emailHref(amount, monthly) {
-//   const what = `${nzd(amount)}${monthly ? " a month" : ""}`;
-//   const subject = encodeURIComponent(`Donating ${what} to KiwiHacks`);
-//   const body = encodeURIComponent(
-//     `Kia ora KiwiHacks team,\n\nI'd like to donate ${what} (NZD). How do I pay?\n\nThanks!`,
-//   );
-//   return `mailto:${ORG.email}?subject=${subject}&body=${body}`;
-// }
-//
-// // Asks the server for a Stripe Checkout session. Returns its URL, or null if
-// // donations aren't set up so the caller can fall back to email.
-// async function startCheckout(amount, monthly) {
-//   const res = await fetch("/api/donate", {
-//     method: "POST",
-//     headers: { "Content-Type": "application/json" },
-//     body: JSON.stringify({ amount, monthly }),
-//   });
-//   if (res.status === 503) return null;
-//   const data = await res.json().catch(() => ({}));
-//   if (!res.ok || !data.url) {
-//     throw new Error(data.error || "Couldn't start checkout.");
-//   }
-//   return data.url;
-// }
-//
-// function FrequencyToggle({ monthly, setMonthly }) {
-//   return (
-//     <fieldset className="dn-freq">
-//       <legend className="dn-visually-hidden">How often?</legend>
-//       <label className="dn-freq-option">
-//         <input
-//           type="radio"
-//           name="frequency"
-//           checked={!monthly}
-//           onChange={() => setMonthly(false)}
-//         />
-//         <span>One-off</span>
-//       </label>
-//       <label className="dn-freq-option">
-//         <input
-//           type="radio"
-//           name="frequency"
-//           checked={monthly}
-//           onChange={() => setMonthly(true)}
-//         />
-//         <span>Monthly</span>
-//       </label>
-//       {monthly && (
-//         <p className="dn-freq-note allow-motion">
-//           monthly lets us plan ahead ♥
-//         </p>
-//       )}
-//     </fieldset>
-//   );
-// }
-// ---- end STRIPE -----------------------------------------------------------
+const PARTNER_HREF =
+  PARTNER_FORM_URL ||
+  `mailto:${ORG.email}?subject=${encodeURIComponent("Partnering with KiwiHacks")}`;
+
+// Used when Stripe isn't configured or can't be reached.
+function emailHref(amount, monthly) {
+  const what = `${nzd(amount)}${monthly ? " a month" : ""}`;
+  const subject = encodeURIComponent(`Donating ${what} to KiwiHacks`);
+  const body = encodeURIComponent(
+    `Kia ora KiwiHacks team,\n\nI'd like to donate ${what} (NZD). How do I pay?\n\nThanks!`,
+  );
+  return `mailto:${ORG.email}?subject=${subject}&body=${body}`;
+}
+
+// Asks the server for a Stripe Checkout session. Returns its URL, or null if
+// donations aren't set up so the caller can fall back to email.
+async function startCheckout(amount, monthly, wall) {
+  const res = await fetch("/api/donate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ amount, monthly, wall }),
+  });
+  if (res.status === 503) return null;
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.url) {
+    throw new Error(data.error || "Couldn't start checkout.");
+  }
+  return data.url;
+}
+
+function FrequencyToggle({ monthly, setMonthly }) {
+  return (
+    <fieldset className="dn-freq">
+      <legend className="dn-visually-hidden">How often?</legend>
+      <label className="dn-freq-option">
+        <input
+          type="radio"
+          name="frequency"
+          checked={!monthly}
+          onChange={() => setMonthly(false)}
+        />
+        <span>One-off</span>
+      </label>
+      <label className="dn-freq-option">
+        <input
+          type="radio"
+          name="frequency"
+          checked={monthly}
+          onChange={() => setMonthly(true)}
+        />
+        <span>Monthly</span>
+      </label>
+      {monthly && (
+        <p className="dn-freq-note allow-motion">
+          monthly lets us plan ahead ♥
+        </p>
+      )}
+    </fieldset>
+  );
+}
+
+// Optional details for the supporters wall. Nothing here is required, and an
+// organiser checks every entry before it goes up.
+function WallFields({ wall, setWall }) {
+  const id = useId();
+  const update = (patch) => setWall((w) => ({ ...w, ...patch }));
+  return (
+    <fieldset className="dn-wall-fields">
+      <legend className="mono">On the supporters wall (optional)</legend>
+      <label className="dn-field" htmlFor={`${id}-name`}>
+        <span>Name to show</span>
+        <input
+          id={`${id}-name`}
+          type="text"
+          autoComplete="name"
+          maxLength={WALL_NAME_MAX}
+          placeholder={
+            wall.anonymous ? "Anonymous" : "e.g. Aroha from Hamilton"
+          }
+          value={wall.anonymous ? "" : wall.name}
+          disabled={wall.anonymous}
+          onChange={(e) => update({ name: e.target.value })}
+        />
+      </label>
+      <label className="dn-field" htmlFor={`${id}-message`}>
+        <span>
+          Message <small>({WALL_MESSAGE_MAX - wall.message.length} left)</small>
+        </span>
+        <textarea
+          id={`${id}-message`}
+          rows={2}
+          maxLength={WALL_MESSAGE_MAX}
+          placeholder="Keep building cool stuff!"
+          value={wall.message}
+          onChange={(e) => update({ message: e.target.value })}
+        />
+      </label>
+      <div className="dn-checks">
+        <label className="dn-check">
+          <input
+            type="checkbox"
+            checked={wall.anonymous}
+            onChange={(e) => update({ anonymous: e.target.checked })}
+          />
+          <span>Give anonymously</span>
+        </label>
+        <label className="dn-check">
+          <input
+            type="checkbox"
+            checked={!wall.showAmount}
+            onChange={(e) => update({ showAmount: !e.target.checked })}
+          />
+          <span>Hide the amount</span>
+        </label>
+      </div>
+    </fieldset>
+  );
+}
+
+// "Proudly supported by" for individual donors, newest first. Stays hidden
+// until there are enough approved entries that it doesn't look empty.
+const WALL_PAGE = 12;
+
+function SupportersWall() {
+  const [entries, setEntries] = useState([]);
+  const [shown, setShown] = useState(WALL_PAGE);
+
+  useEffect(() => {
+    let live = true;
+    fetch("/api/supporters")
+      .then((res) => (res.ok ? res.json() : { entries: [] }))
+      .then((data) => live && setEntries(data.entries ?? []))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (entries.length < WALL_MIN_ENTRIES) return null;
+
+  const month = (seconds) =>
+    new Date(seconds * 1000).toLocaleDateString("en-NZ", {
+      month: "short",
+      year: "numeric",
+    });
+
+  return (
+    <section className="dn-wall" aria-labelledby="dn-wall-title">
+      <h2 id="dn-wall-title" className="mono">
+        And these legends
+      </h2>
+      <p className="dn-section-lede">
+        Everyone who chipped in and wanted their name up. Thank you.
+      </p>
+      <ul className="dn-wall-list">
+        {entries.slice(0, shown).map((entry, i) => (
+          <li key={`${entry.created}-${i}`} className="dn-wall-entry">
+            <p className="dn-wall-who">
+              <b>{entry.name}</b>
+              {entry.amount !== null && (
+                <span className="mono">
+                  {nzd(entry.amount)}
+                  {entry.monthly ? "/month" : ""}
+                </span>
+              )}
+            </p>
+            {entry.message && (
+              <p className="dn-wall-message">{entry.message}</p>
+            )}
+            <p className="dn-wall-date mono">{month(entry.created)}</p>
+          </li>
+        ))}
+      </ul>
+      {shown < entries.length && (
+        <button
+          type="button"
+          className="dn-btn dn-btn-light dn-wall-more"
+          onClick={() => setShown((n) => n + WALL_PAGE)}
+        >
+          <b>Show more</b>
+        </button>
+      )}
+    </section>
+  );
+}
 
 // The thank-you on the card gets louder as the amount goes up.
 function thanksFor(amount) {
@@ -96,11 +225,7 @@ function thanksFor(amount) {
 // spamming the amount buttons doesn't print a sheet for every click.
 const REPRINT_AFTER_MS = 700;
 
-function Receipt({
-  amount: liveAmount,
-  stamped,
-  onReprint,
-}) {
+function Receipt({ amount: liveAmount, stamped, onReprint }) {
   // What's actually printed on the paper. It only catches up with the picker
   // when a new sheet prints, so the old sheet keeps its old numbers while it
   // falls away.
@@ -141,8 +266,7 @@ function Receipt({
   const still = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const isStale = (p) =>
-    p.amount !== latest.current.amount;
+  const isStale = (p) => p.amount !== latest.current.amount;
 
   const printLatest = () => {
     setPrinted(latest.current);
@@ -361,14 +485,16 @@ function ScribbleWord({ children }) {
 }
 
 function AmountPicker({ amount, setAmount }) {
+  const otherId = useId();
+  const isPreset = PRESET_AMOUNTS.includes(amount);
+  const [otherText, setOtherText] = useState(isPreset ? "" : String(amount));
+
   return (
     <fieldset className="dn-picker">
       <legend className="mono">How much?</legend>
-      {/* STRIPE (disabled):
       <p className="dn-psst allow-motion" aria-hidden="true">
         psst. try $42
       </p>
-      */}
       <div className="dn-chips">
         {PRESET_AMOUNTS.map((value) => (
           <label key={value} className="dn-chip">
@@ -376,22 +502,17 @@ function AmountPicker({ amount, setAmount }) {
               type="radio"
               name="amount"
               value={value}
-              checked={amount === value}
-              onChange={() => setAmount(value)}
+              checked={amount === value && otherText === ""}
+              onChange={() => {
+                setOtherText("");
+                setAmount(value);
+              }}
             />
             <span>{nzd(value)}</span>
           </label>
         ))}
       </div>
 
-      {/* STRIPE (disabled): the "type your own" box. Emerge Pay can't take an
-          amount from us, so a typed amount is handled by the "Choose your own
-          amount" button instead. To bring it back, also restore otherText:
-            const otherId = useId();
-            const isPreset = PRESET_AMOUNTS.includes(amount);
-            const [otherText, setOtherText] = useState(isPreset ? "" : String(amount));
-          and use `amount === value && otherText === ""` / setOtherText("") on the chips. */}
-      {/* STRIPE (disabled):
       <label className="dn-other" htmlFor={otherId}>
         <span className="mono">or type your own</span>
         <span className="dn-other-field">
@@ -400,7 +521,7 @@ function AmountPicker({ amount, setAmount }) {
             id={otherId}
             type="number"
             inputMode="numeric"
-            min="1"
+            min={MIN_AMOUNT}
             step="1"
             placeholder="42"
             value={otherText}
@@ -415,64 +536,63 @@ function AmountPicker({ amount, setAmount }) {
           </span>
         </span>
       </label>
-      */}
     </fieldset>
   );
 }
 
-export default function DonatePage() {
+export default function PartnersPage({ returnedFromStripe = false }) {
   const [amount, setAmount] = useState(DEFAULT_AMOUNT);
+  const [monthly, setMonthly] = useState(false);
+  const [wall, setWall] = useState({
+    name: "",
+    anonymous: false,
+    message: "",
+    showAmount: true,
+  });
   // The "THANK YOU" stamp stays on its sheet; the next sheet prints clean.
   const [stamped, setStamped] = useState(false);
-  const donateUrl = DONATE_AMOUNT_URLS[amount] || DONATE_URL;
+  const [status, setStatus] = useState("idle"); // idle | loading | error
+  const [error, setError] = useState("");
+  const [thanked, setThanked] = useState(returnedFromStripe);
+  const canGive = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
 
-  // STRIPE (disabled): checkout state and handlers. Also needs
-  //   export default function DonatePage({ returnedFromStripe = false })
-  //   const [monthly, setMonthly] = useState(false);
-  //   const canGive = amount >= MIN_AMOUNT && amount <= MAX_AMOUNT;
-  // and MIN_AMOUNT / MAX_AMOUNT imported from ./donate.
-  //   const [status, setStatus] = useState("idle"); // idle | loading | error
-  //   const [error, setError] = useState("");
-  //   const [thanked, setThanked] = useState(returnedFromStripe);
-  //
-  //   // Stripe sends people back to /donate?thanks=1&session_id=…; tidy the URL so
-  //   // a refresh or a shared link doesn't show the thank-you again.
-  //   useEffect(() => {
-  //     if (returnedFromStripe) window.history.replaceState(null, "", "/donate");
-  //   }, [returnedFromStripe]);
-  //
-  //   async function handleDonate(e) {
-  //     e.preventDefault();
-  //     if (!canGive || status === "loading") return;
-  //     setStamped(true);
-  //     setStatus("loading");
-  //     setError("");
-  //     try {
-  //       const url = await startCheckout(amount, monthly);
-  //       window.location.assign(url || emailHref(amount, monthly));
-  //       if (!url) setStatus("idle");
-  //     } catch (err) {
-  //       setStatus("error");
-  //       setError(
-  //         `${err.message} Try again, or email ${ORG.email} and we'll sort it out.`,
-  //       );
-  //     }
-  //   }
-  //
-  //   // Coming back from Stripe via the browser's back button restores this page
-  //   // from cache with the button still spinning.
-  //   useEffect(() => {
-  //     const reset = (e) => e.persisted && setStatus("idle");
-  //     window.addEventListener("pageshow", reset);
-  //     return () => window.removeEventListener("pageshow", reset);
-  //   }, []);
+  // Stripe sends people back to /partners?thanks=1; tidy the URL so a refresh
+  // or a shared link doesn't show the thank-you again.
+  useEffect(() => {
+    if (returnedFromStripe) window.history.replaceState(null, "", "/partners");
+  }, [returnedFromStripe]);
+
+  // Coming back from Stripe via the browser's back button restores this page
+  // from cache with the button still spinning.
+  useEffect(() => {
+    const reset = (e) => e.persisted && setStatus("idle");
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+
+  async function handleDonate(e) {
+    e.preventDefault();
+    if (!canGive || status === "loading") return;
+    setStamped(true);
+    setStatus("loading");
+    setError("");
+    try {
+      const url = await startCheckout(amount, monthly, wall);
+      window.location.assign(url || emailHref(amount, monthly));
+      if (!url) setStatus("idle");
+    } catch (err) {
+      setStatus("error");
+      setError(
+        `${err.message} Try again, or email ${ORG.email} and we'll sort it out.`,
+      );
+    }
+  }
 
   return (
     <>
       <Navbar />
 
       <main className="dn">
-        {/* STRIPE (disabled):
         {thanked && (
           <div className="dn-thanks" role="status">
             <img
@@ -496,7 +616,6 @@ export default function DonatePage() {
             </button>
           </div>
         )}
-        */}
         {/* ---------- Hero ---------- */}
         <section className="dn-hero" aria-labelledby="dn-title">
           <div className="dn-hero-copy">
@@ -507,12 +626,16 @@ export default function DonatePage() {
             <p className="dn-lede">
               Everything KiwiHacks runs is free for students, and it always will
               be: hackathons, monthly lock-ins, workshops, and a community of
-              teenagers who build things. Donations let us run more of it, in
-              more places, for more people. Every dollar goes to KiwiHacks.
+              teenagers who build things. Partners and donors let us run more of
+              it, in more places, for more people. Every dollar goes to
+              KiwiHacks.
             </p>
             <div className="dn-hero-actions">
               <a className="dn-btn dn-btn-primary" href="#give">
                 <b>Chip in</b>
+              </a>
+              <a className="dn-btn dn-btn-outline" href="#partner">
+                <b>Partner with us</b>
               </a>
               <SquiggleLink href="#where">
                 Where the money goes &darr;
@@ -553,6 +676,56 @@ export default function DonatePage() {
           </div>
         </section>
 
+        {/* ---------- Two ways to back us ---------- */}
+        <section className="dn-paths" aria-labelledby="dn-paths-title">
+          <h2 id="dn-paths-title" className="mono">
+            Two ways to back KiwiHacks
+          </h2>
+          <ul className="dn-path-list">
+            <li id="partner" className="dn-path">
+              <p className="dn-path-kicker mono">For companies</p>
+              <h3>Partner with us</h3>
+              <p>
+                Partners keep KiwiHacks running. Put your brand in front of
+                hundreds of New Zealand&apos;s most curious teenagers, their
+                whānau and mentors, and get thanked properly on the site and at
+                every event. Tell us a bit about your company and we&apos;ll
+                come back to you fast.
+              </p>
+              <div className="dn-path-actions">
+                <a
+                  className="dn-btn dn-btn-primary"
+                  href={PARTNER_HREF}
+                  {...(PARTNER_FORM_URL
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
+                >
+                  <b>Become a partner</b>
+                </a>
+                {TIERS_URL && (
+                  <SquiggleLink href={TIERS_URL}>
+                    See the tiers &rarr;
+                  </SquiggleLink>
+                )}
+              </div>
+            </li>
+            <li className="dn-path">
+              <p className="dn-path-kicker mono">For everyone else</p>
+              <h3>Donate</h3>
+              <p>
+                Chip in by card, once or every month, any amount. Ten dollars is
+                pizza for two at a lock-in. Add your name and a message to the
+                supporters wall, or give anonymously.
+              </p>
+              <div className="dn-path-actions">
+                <a className="dn-btn dn-btn-primary" href="#give">
+                  <b>Donate</b>
+                </a>
+              </div>
+            </li>
+          </ul>
+        </section>
+
         {/* ---------- Give ---------- */}
         <section id="give" className="dn-give" aria-labelledby="dn-give-title">
           <div
@@ -567,7 +740,7 @@ export default function DonatePage() {
             aria-hidden="true"
           />
           <div className="dn-give-inner">
-            <div className="dn-give-form">
+            <form className="dn-give-form" onSubmit={handleDonate}>
               <h2 id="dn-give-title" className="mono">
                 Pick an amount. See what it buys.
               </h2>
@@ -577,67 +750,35 @@ export default function DonatePage() {
                 it.
               </p>
 
-              {/* STRIPE (disabled):
               <FrequencyToggle monthly={monthly} setMonthly={setMonthly} />
-              */}
               <AmountPicker amount={amount} setAmount={setAmount} />
+              <WallFields wall={wall} setWall={setWall} />
 
               <div className="dn-give-actions">
-                <a
-                  className="dn-btn dn-btn-primary dn-btn-big"
-                  href={donateUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setStamped(true)}
+                <button
+                  type="submit"
+                  className={`dn-btn dn-btn-primary dn-btn-big${canGive ? "" : " is-disabled"}`}
+                  aria-disabled={!canGive || status === "loading"}
+                  aria-busy={status === "loading"}
                 >
-                  <b>Donate {nzd(amount)}</b>
-                </a>
-                <a
-                  className="dn-btn dn-btn-own"
-                  href={DONATE_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <b>Choose your own amount</b>
-                </a>
+                  <b>
+                    {status === "loading"
+                      ? "Opening checkout…"
+                      : canGive
+                        ? `Donate ${nzd(amount)}${monthly ? " a month" : ""}`
+                        : amount > MAX_AMOUNT
+                          ? "Email us for this one"
+                          : "Pick an amount"}
+                  </b>
+                </button>
               </div>
-              <p className="dn-give-note">
-                Opens our secure Emerge Pay page in a new tab, where you pay by
-                card. Choosing your own? Type the amount in there.
-              </p>
-              <p className="dn-give-note">
-                Want to give more than $500? Email{" "}
-                <a
-                  href={`mailto:${ORG.email}?subject=${encodeURIComponent("Donating to KiwiHacks")}`}
-                >
-                  {ORG.email}
-                </a>{" "}
-                and we&apos;ll sort it out with you.
-              </p>
-              {/* STRIPE (disabled):
-              <button
-                type="button"
-                className={`dn-btn dn-btn-primary dn-btn-big${canGive ? "" : " is-disabled"}`}
-                aria-disabled={!canGive || status === "loading"}
-                aria-busy={status === "loading"}
-                onClick={handleDonate}
-              >
-                <b>
-                  {status === "loading"
-                    ? "Opening checkout…"
-                    : canGive
-                      ? `Donate ${nzd(amount)}${monthly ? " a month" : ""}`
-                      : amount > MAX_AMOUNT
-                        ? `Up to ${nzd(MAX_AMOUNT)} here`
-                        : "Pick an amount"}
-                </b>
-              </button>
               <p className="dn-give-note" aria-live="polite">
                 {status === "error" ? (
                   <span className="dn-give-error">{error}</span>
                 ) : amount > MAX_AMOUNT ? (
                   <>
-                    For more than {nzd(MAX_AMOUNT)}, email{" "}
+                    That&apos;s incredibly generous. For more than{" "}
+                    {nzd(MAX_AMOUNT)}, email{" "}
                     <a href={emailHref(amount, monthly)}>{ORG.email}</a> and
                     we&apos;ll sort it out together.
                   </>
@@ -648,8 +789,7 @@ export default function DonatePage() {
                   </>
                 )}
               </p>
-              */}
-            </div>
+            </form>
 
             <Receipt
               amount={amount}
@@ -658,6 +798,10 @@ export default function DonatePage() {
             />
           </div>
         </section>
+
+        {/* ---------- Proudly supported by ---------- */}
+        <Partners heading="Proudly supported by" showSupport={false} />
+        <SupportersWall />
 
         {/* ---------- Where it goes ---------- */}
         <section

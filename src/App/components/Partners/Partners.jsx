@@ -38,7 +38,12 @@ function SponsorCard({ sponsor, tier }) {
   );
 }
 
-export default function Partners() {
+// heading and showSupport let /partners reuse the logo grid under its own
+// heading, without the "Partner with us / Donate" cards it already has.
+export default function Partners({
+  heading = "Our partners",
+  showSupport = true,
+}) {
   const tiers = TIERS.map((tier) => ({
     ...tier,
     sponsors: sponsorsData.filter((sponsor) => sponsor.tier === tier.key),
@@ -51,7 +56,7 @@ export default function Partners() {
         style={{ backgroundImage: "url(/assets/tape.png)" }}
         aria-hidden="true"
       ></div>
-      <h2 className="mono">Our partners</h2>
+      <h2 className="mono">{heading}</h2>
 
       <p className="partner-text partner-text-center">
         KiwiHacks is free for everyone who attends, and it stays that way
@@ -75,36 +80,40 @@ export default function Partners() {
 
       {/* Two ways to help: companies partner, anyone can donate. Side by
           side so donating is as easy to spot as sponsoring. */}
-      <div className="partner-support">
-        <div className="support-card" data-role="partner-cta">
-          <h3 className="mono">Partner with us</h3>
-          <p>
-            Partnering with KiwiHacks supports the next generation of New
-            Zealand builders, and puts your brand in front of the students,
-            whānau, and mentors who come to our events. We reply fast.
-          </p>
-          <a
-            className="support-link"
-            href="mailto:team@kiwihacks.org?subject=Partnering%20with%20KiwiHacks"
-            data-role="partner-contact"
-          >
-            Email team@kiwihacks.org &rarr;
-          </a>
-        </div>
+      {showSupport && (
+        <div className="partner-support">
+          <div className="support-card" data-role="partner-cta">
+            <h3 className="mono">Partner with us</h3>
+            <p>
+              Partnering with KiwiHacks supports the next generation of New
+              Zealand builders, and puts your brand in front of the students,
+              whānau, and mentors who come to our events. We reply fast.
+            </p>
+            <a
+              className="support-link"
+              href="/partners#partner"
+              data-role="partner-contact"
+            >
+              Become a partner &rarr;
+            </a>
+          </div>
 
-        <div className="support-card support-card-donate" data-role="donate-cta">
-          <h3 className="mono">Donate</h3>
-          {/* STRIPE (disabled): with Stripe, say "chip in, once or monthly". */}
-          <p>
-            Not a company? Anyone can chip in, by card. Ten dollars is
-            pizza for two at a lock-in, and fifty feeds a student for a whole
-            hackathon.
-          </p>
-          <a className="support-button display" href="/donate">
-            Donate to KiwiHacks
-          </a>
+          <div
+            className="support-card support-card-donate"
+            data-role="donate-cta"
+          >
+            <h3 className="mono">Donate</h3>
+            <p>
+              Not a company? Anyone can chip in by card, once or monthly. Ten
+              dollars is pizza for two at a lock-in, and fifty feeds a student
+              for a whole hackathon.
+            </p>
+            <a className="support-button display" href="/partners#give">
+              Donate to KiwiHacks
+            </a>
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
