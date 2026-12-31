@@ -65,6 +65,8 @@ export default defineConfig({
   // a standalone Node server, which `bun run start` launches.
   adapter: process.env.VERCEL ? vercel() : node({ mode: "standalone" }),
   redirects: {
+    "/hackathons": "/events",
+    "/submit-event": "https://hackthiskiwi.fillout.com/community-event-request",
     "/discord": "https://discord.gg/SNdNUQ4Vp7",
     "/chat": "https://discord.gg/SNdNUQ4Vp7",
     "/community": "https://discord.gg/SNdNUQ4Vp7",

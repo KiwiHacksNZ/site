@@ -3,7 +3,7 @@ import "./Navbar.css";
 
 const siteLinks = [
   { href: "/", label: "Home" },
-  { href: "/#nova", label: "Events" },
+  { href: "/events", label: "Events" },
   { href: "/about", label: "About" },
   { href: "/#community", label: "Community" },
   { href: "/#faq", label: "FAQ" },
