@@ -342,8 +342,17 @@
   pointer-events: none;
 }
 
+/* Stars sit behind the text and photos. Each section with stars is its own
+   layer, so they stay in front of that section's background. */
+.dn-hero,
+.dn-give,
+.dn-close {
+  isolation: isolate;
+}
+
 .dn-star {
   position: absolute;
+  z-index: -1;
   width: 120px;
   pointer-events: none;
   opacity: 0.9;
@@ -1063,29 +1072,32 @@
   margin-top: 2.5rem;
 }
 
+/* A shopping list torn out of a notebook and taped to the page. */
+.dn-list {
+  position: relative;
+  transform: rotate(-1deg);
+  filter: drop-shadow(0 2px 2px rgba(19, 47, 30, 0.12))
+    drop-shadow(0 12px 14px rgba(19, 47, 30, 0.14));
+}
+
+.dn-tape-list {
+  top: -80px;
+  left: 38%;
+  transform: rotate(-3deg);
+}
+
 .dn-spend {
   margin: 0;
-  padding: 0;
+  padding: 1.75rem clamp(1.4rem, 3vw, 2.25rem) 1rem;
   list-style: none;
 }
 
 .dn-spend li {
-  display: grid;
-  grid-template-columns: 3rem 1fr;
-  gap: 1rem;
-  padding: 1.3rem 0;
-  border-top: 1px solid rgba(19, 47, 30, 0.2);
+  padding: 1.2rem 0;
 }
 
-.dn-spend li:last-child {
-  border-bottom: 1px solid rgba(19, 47, 30, 0.2);
-}
-
-.dn-spend-num {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--leaf);
-  line-height: 1.6;
+.dn-spend li + li {
+  border-top: 1.5px dashed rgba(19, 47, 30, 0.25);
 }
 
 .dn-spend h3 {
@@ -1422,22 +1434,17 @@
   width: min(1180px, 92vw);
   margin: clamp(5rem, 9vw, 8rem) auto clamp(3rem, 6vw, 5rem);
   padding: clamp(3rem, 6vw, 4.5rem) clamp(1.25rem, 4vw, 3rem);
+  /* The heading's line height adds space above it, so trim the top to match. */
+  padding-top: calc(clamp(3rem, 6vw, 4.5rem) - 0.625rem);
   border-radius: 20px;
   background: var(--ink);
   color: var(--paper);
   text-align: center;
 }
 
-.dn-close-kiwi {
-  width: 120px;
-  margin-top: calc(-1 * clamp(5rem, 9vw, 6.5rem));
-  transform: rotate(-6deg);
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
-}
-
 .dn-close h2 {
   font-size: clamp(2.2rem, 5vw, 3.6rem);
-  color: var(--sky-pale);
+  color: #c5dcbf;
 }
 
 .dn-close p {

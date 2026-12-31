@@ -1,5 +1,6 @@
 import "./Partners.css";
 import sponsorsData from "../../sponsors.json";
+import { SUPPORTER_FORM_URL } from "../../../org";
 
 // Order matters: this is the order the sections appear on the page. A tier with
 // nobody in it is skipped entirely, so Bronze shows up the moment we sign one.
@@ -85,10 +86,12 @@ export default function Partners() {
           </p>
           <a
             className="support-link"
-            href="mailto:team@kiwihacks.org?subject=Partnering%20with%20KiwiHacks"
+            href={SUPPORTER_FORM_URL}
+            target="_blank"
+            rel="noreferrer"
             data-role="partner-contact"
           >
-            Email team@kiwihacks.org &rarr;
+            Fill out our supporter form &rarr;
           </a>
         </div>
 

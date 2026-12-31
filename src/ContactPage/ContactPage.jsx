@@ -1,7 +1,7 @@
 import "../PrivacyPolicy/PrivacyPolicy.css";
 import Navbar from "../Navbar/Navbar";
 import Footer from "../App/components/Footer/Footer";
-import { ORG } from "../org";
+import { ORG, SUPPORTER_FORM_URL } from "../org";
 
 export default function ContactPage() {
   return (
@@ -62,8 +62,11 @@ export default function ContactPage() {
             <h2 className="pp-heading mono">Got something specific?</h2>
             <ul className="pp-list">
               <li>
-                <strong>Sponsors and partners:</strong> email{" "}
-                <a href={`mailto:${ORG.email}`}>{ORG.email}</a> and see{" "}
+                <strong>Sponsors and partners:</strong> fill out our{" "}
+                <a href={SUPPORTER_FORM_URL} target="_blank" rel="noreferrer">
+                  supporter form
+                </a>{" "}
+                and see{" "}
                 <a href="/#partnerships">who already supports us</a>.
               </li>
               <li>

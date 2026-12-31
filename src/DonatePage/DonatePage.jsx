@@ -16,6 +16,7 @@ import {
   OTHER_WAYS,
   FAQS,
   buildReceipt,
+  emailTeam,
 } from "./donate";
 
 const nzd = (n) => `$${n.toLocaleString("en-NZ")}`;
@@ -82,6 +83,36 @@ const nzd = (n) => `$${n.toLocaleString("en-NZ")}`;
 //   );
 // }
 // ---- end STRIPE -----------------------------------------------------------
+
+// Turns the team email inside a plain string into a link.
+function linkEmail(text) {
+  return text.split(ORG.email).flatMap((part, i) =>
+    i === 0
+      ? [part]
+      : [
+          <a key={i} href={`mailto:${ORG.email}`}>
+            {ORG.email}
+          </a>,
+          part,
+        ],
+  );
+}
+
+// Links to other sites, like our Fillout forms, open in a new tab.
+const newTab = (href) =>
+  href.startsWith("https://")
+    ? { target: "_blank", rel: "noopener noreferrer" }
+    : {};
+
+// The optional link at the end of a list item or FAQ answer.
+function TextLink({ href, linkText }) {
+  if (!href) return null;
+  return (
+    <a href={href} {...newTab(href)}>
+      {linkText}
+    </a>
+  );
+}
 
 // The thank-you on the card gets louder as the amount goes up.
 function thanksFor(amount) {
@@ -312,8 +343,6 @@ function Receipt({
           <div className="dn-receipt-barcode" aria-hidden="true" />
           <p className="dn-receipt-fine">
             Ballpark costs from running KiwiHacks.
-            <br />
-            Want the real budget? Just ask.
           </p>
         </figure>
       </div>
@@ -505,10 +534,9 @@ export default function DonatePage() {
               us make it bigger.
             </h1>
             <p className="dn-lede">
-              Everything KiwiHacks runs is free for students, and it always will
-              be: hackathons, monthly lock-ins, workshops, and a community of
-              teenagers who build things. Donations let us run more of it, in
-              more places, for more people. Every dollar goes to KiwiHacks.
+              Hackathons, monthly lock-ins, workshops: none of it costs high
+              schoolers anything. Donations pay for more of them, in more
+              cities.
             </p>
             <div className="dn-hero-actions">
               <a className="dn-btn dn-btn-primary" href="#give">
@@ -569,12 +597,11 @@ export default function DonatePage() {
           <div className="dn-give-inner">
             <div className="dn-give-form">
               <h2 id="dn-give-title" className="mono">
-                Pick an amount. See what it buys.
+                See what your money buys
               </h2>
               <p className="dn-give-lede">
-                Watch your donation turn into actual stuff: pizza, tees,
-                hardware, prizes. Change the amount and the list changes with
-                it.
+                Pick an amount and we&apos;ll print you a receipt of roughly
+                what it pays for.
               </p>
 
               {/* STRIPE (disabled):
@@ -602,17 +629,21 @@ export default function DonatePage() {
                 </a>
               </div>
               <p className="dn-give-note">
-                Opens our secure Emerge Pay page in a new tab, where you pay by
-                card. Choosing your own? Type the amount in there.
+                This opens our Emerge Pay page in a new tab, where you pay by
+                card. If you&apos;re choosing your own amount, type it in there.
+              </p>
+              <p className="dn-give-note">
+                <b>Donations aren&apos;t tax deductible.</b> You can&apos;t
+                claim a donation tax credit for them either.
               </p>
               <p className="dn-give-note">
                 Want to give more than $500? Email{" "}
                 <a
-                  href={`mailto:${ORG.email}?subject=${encodeURIComponent("Donating to KiwiHacks")}`}
+                  href={emailTeam("Donating to KiwiHacks")}
                 >
                   {ORG.email}
                 </a>{" "}
-                and we&apos;ll sort it out with you.
+                and we&apos;ll sort it out.
               </p>
               {/* STRIPE (disabled):
               <button
@@ -669,24 +700,30 @@ export default function DonatePage() {
             Where the money goes
           </h2>
           <p className="dn-section-lede">
-            Running a free club for teenage builders around the country adds up.
-            Here&apos;s what your donation pays for.
+            Here&apos;s our shopping list.
           </p>
 
           <div className="dn-where-grid">
-            <ol className="dn-spend">
-              {SPEND.map((item, i) => (
-                <li key={item.title}>
-                  <span className="dn-spend-num mono" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className="dn-list">
+              <img
+                className="dn-tape dn-tape-list"
+                src="/assets/tape.png"
+                alt=""
+                aria-hidden="true"
+              />
+              <div className="dn-paper">
+                <ul className="dn-spend">
+                  {SPEND.map((item) => (
+                    <li key={item.title}>
+                      <h3>{item.title}</h3>
+                      <p>
+                        {item.body} <TextLink {...item} />
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
 
             <div className="dn-photo-stack">
               <figure className="dn-snap dn-snap-1">
@@ -737,10 +774,10 @@ export default function DonatePage() {
               Lots of KiwiHackers wrote their first line of code at our events.
             </h2>
             <p>
-              Some of them had never met their team before that morning. By the
-              next afternoon they were demoing a game, a robot you could drive
-              with your phone, or a rocket simulator. Donations put kids who had
-              never coded in that room, for free.
+              Some of them turned up not knowing anyone. By the next afternoon
+              they were demoing a game, a robot you could drive with your
+              phone, or a rocket simulator. Donations are why it didn&apos;t
+              cost them anything.
             </p>
             <SquiggleLink href="/showcase">
               See what they built &rarr;
@@ -751,17 +788,17 @@ export default function DonatePage() {
         {/* ---------- Other ways ---------- */}
         <section className="dn-other-ways" aria-labelledby="dn-ways-title">
           <h2 id="dn-ways-title" className="mono">
-            Not a money thing?
+            Other ways to help
           </h2>
           <p className="dn-section-lede">
-            That&apos;s completely fine. There are other ways to help.
+            Got a company, some spare gear, or a free night?
           </p>
           <ul className="dn-ways">
             {OTHER_WAYS.map((way) => (
               <li key={way.title} className="dn-way">
                 <h3>{way.title}</h3>
                 <p>{way.body}</p>
-                <SquiggleLink href={way.href}>
+                <SquiggleLink href={way.href} {...newTab(way.href)}>
                   {way.linkText} &rarr;
                 </SquiggleLink>
               </li>
@@ -773,12 +810,12 @@ export default function DonatePage() {
         <section className="dn-faq" aria-labelledby="dn-faq-title">
           <div className="dn-faq-intro">
             <h2 id="dn-faq-title" className="mono">
-              Good questions
+              Questions
             </h2>
             <p>
               Anything else, email{" "}
-              <a href={`mailto:${ORG.email}`}>{ORG.email}</a>. A real organiser
-              will answer, usually after school.
+              <a href={`mailto:${ORG.email}`}>{ORG.email}</a>. One of the
+              organisers will reply, usually after school.
             </p>
             <p className="dn-legal">
               {ORG.legalName} · NZBN {ORG.nzbn} · Society no.{" "}
@@ -786,7 +823,7 @@ export default function DonatePage() {
             </p>
           </div>
           <div className="dn-faq-list allow-motion">
-            {FAQS.map(({ q, a }) => (
+            {FAQS.map(({ q, a, href, linkText }) => (
               <details key={q} className="dn-faq-item" name="dn-faq">
                 <summary className="mono">
                   {q}
@@ -795,7 +832,9 @@ export default function DonatePage() {
                     aria-hidden="true"
                   />
                 </summary>
-                <p>{a}</p>
+                <p>
+                  {linkEmail(a)} <TextLink href={href} linkText={linkText} />
+                </p>
               </details>
             ))}
           </div>
@@ -815,25 +854,17 @@ export default function DonatePage() {
             alt=""
             aria-hidden="true"
           />
-          <img
-            className="dn-close-kiwi"
-            src="/assets/kiwihackslogo.png"
-            alt=""
-            aria-hidden="true"
-            width="140"
-            height="140"
-          />
           <h2 id="dn-close-title" className="display">
             Thank you. Seriously.
           </h2>
           <p>
             Every pizza, every tee, every 2am breakthrough at KiwiHacks was paid
-            for by someone who decided teenagers building things was worth it.
-            We read every donation and we&apos;re grateful for every one. Be one
-            of them.
+            for by someone who decided high schoolers building things was worth
+            it. We read every donation and we&apos;re grateful for every one. Be
+            one of them.
           </p>
           <a className="dn-btn dn-btn-light" href="#give">
-            <b>Pick an amount &uarr;</b>
+            <b>Pick an amount</b>
           </a>
         </section>
       </main>
